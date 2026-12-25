@@ -48,7 +48,7 @@ export const lens = (cameraAngle: CameraAngle, x = 800, o: { y?: number; zoom?: 
 export const deep = (a: CameraAngle, scale: number) => ({ scale, y: feetAt(a, scale) });
 /** The near shoulder in an over-the-shoulder shot: big, dark, out of focus and seen past. */
 export const shoulder = (who: CastMember['who'], side: 'left' | 'right', rest: Partial<CastMember> = {}): CastMember => ({
-  who, key: `${who}Near`, x: side === 'left' ? 330 : 1270, y: FLOOR + 470, scale: 1.62, turn: side === 'left' ? 0.9 : -0.9, silhouette: true, blur: 5, depth: 1.15, ...rest,
+  who, key: `${who}Near`, x: side === 'left' ? 330 : 1270, y: FLOOR + 470, scale: 1.62, turn: side === 'left' ? 0.9 : -0.9, away: true, blur: 5, depth: 1.15, ...rest,
 });
 /** Floors of the cut-open house, for `split_level_vertical`. */
 export const level = (where: keyof typeof LEVELS, scale = 0.4) => ({ y: LEVELS[where], scale });

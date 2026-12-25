@@ -141,7 +141,7 @@ export const fireKing = (props: Set<PropId>): Design => sovereign({ plate: t('#a
 export const waterQueen = (props: Set<PropId>): Design => sovereign({ plate: t('#8a97b8', '#465272'), glass: t('#2f4fa0', '#142a5c'), trim: '#dfeaff', glow: '#a8e4ff', sea: true, ghost: !props.has('living') });
 
 /** A living ruler: portrait, mantle, breastplate. */
-const ruler = (o: { who: 'magiting' | 'karimlan' | 'bathala'; skin: Tone; plate: Tone; robe: Tone; trim: string; mark: ReactNode; build: number; scale: number; back?: ReactNode }): Design => {
+export const ruler = (o: { who: Parameters<typeof portraitOf>[0]; skin: Tone; plate: Tone; robe: Tone; trim: string; mark: ReactNode; build: number; scale: number; back?: ReactNode }): Design => {
   const p = portraitOf(o.who); const S = o.build; const { plate, robe, trim } = o;
   return {
     scale: o.scale, shoulder: S, neckW: 21, headScale: 0.92,
@@ -157,7 +157,7 @@ const ruler = (o: { who: 'magiting' | 'karimlan' | 'bathala'; skin: Tone; plate:
     over: <>{sides((s) => <><path d="M28,-590 Q92,-622 126,-552 L112,-490 Q76,-518 44,-518Z" fill={s < 0 ? plate.base : plate.shade} stroke={INK} strokeWidth={3.2} /><path d="M38,-566 Q84,-588 119,-538 M46,-542 Q80,-552 112,-512" stroke={trim} strokeWidth={4.8} fill="none" /></>)}<path d="M-38,-586 Q0,-562 38,-586" stroke={trim} strokeWidth={8} fill="none" /></>,
   };
 };
-const rays = (r: number, n: number, col: string) => Array.from({ length: n }, (_, i) => <path key={i} transform={`rotate(${(i / n) * 360})`} d={`M-5,${-r * 0.62} L0,${-r} L5,${-r * 0.62}Z`} fill={col} />);
+export const rays = (r: number, n: number, col: string) => Array.from({ length: n }, (_, i) => <path key={i} transform={`rotate(${(i / n) * 360})`} d={`M-5,${-r * 0.62} L0,${-r} L5,${-r * 0.62}Z`} fill={col} />);
 export const magiting = (): Design => ruler({ who: 'magiting', skin: t('#a86c48', '#6d412c'), plate: t('#8c1420', '#4a0810'), robe: t('#c8303a', '#6c0f1a'), trim: '#f0b84a', build: 80, scale: 1.12, mark: <>{rays(38, 14, '#f0b84a')}<circle r={21} fill="#f0b84a" stroke={INK} strokeWidth={3} /><circle r={11} fill="#fff2c0" /></> });
 /** The Sixth Sovereign: a black crown, and a sword you have already met. */
 export const karimlan = (): Design => ruler({ who: 'karimlan', skin: t('#b07a54', '#734a34'), plate: t('#2c2933', '#121017'), robe: t('#3a3350', '#1a1628'), trim: '#e6b44e', build: 76, scale: 1.08, mark: <><circle r={25} fill="#ffcf5a" stroke={INK} strokeWidth={3} /><circle cx={5} r={21} fill="#08060a" /></> });

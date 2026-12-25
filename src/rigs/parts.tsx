@@ -34,28 +34,47 @@ export function Limb({ w0, w1, len, tone, bulge = 3 }: { w0: number; w1: number;
   );
 }
 
+/** Every hand a body needs, one shown at a time: hanging, held out, or closed round something. The thumb is at +x. */
+export type HandShape = 'rest' | 'open' | 'fist';
 export function Fist({ tone, y = 0, s = 1 }: { tone: Tone; y?: number; s?: number }) {
+  const line = { stroke: INK, strokeWidth: 1.3, opacity: 0.6, fill: 'none', strokeLinecap: 'round' as const };
   return (
     <g transform={`translate(0 ${y}) scale(${s})`}>
-      <path d="M-11,-5 Q-15,8 -10,19 Q0,26 11,19 Q15,7 10,-5Z" fill={tone.base} stroke={INK} strokeWidth={2.4} />
-      <path d="M3,-4 Q8,9 3,22 Q9,22 11,19 Q15,7 10,-5Z" fill={tone.shade} />
-      <path d="M-9,10 L9,11 M-6,10 L-6,20 M0,10 L0,22 M6,11 L6,20" stroke={INK} strokeWidth={1.3} opacity={0.65} fill="none" />
+      <g data-hand="rest">
+        <path d="M-8,-8 C-12,2 -13,10 -11,18 C-11,27 -10,35 -6,38 C-3,40 -1,39 0,36 C3,39 6,36 6,32 C9,32 10,27 10,22 C12,12 10,2 8,-8Z" fill={tone.base} stroke={INK} strokeWidth={2.2} strokeLinejoin="round" />
+        <path d="M3,-6 C6,6 6,20 2,36 C5,38 6,35 6,32 C9,32 10,27 10,22 C12,12 10,2 8,-8Z" fill={tone.shade} />
+        <path d="M-6,21 C-7,28 -6,33 -5,37 M0,21 C0,27 0,32 0,36 M5,20 C6,25 6,29 6,32" {...line} />
+        <path d="M8,-1 C14,4 16,12 14,21 C13,26 9,26 9,21 C9,15 8,11 4,8Z" fill={tone.base} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+      </g>
+      <g data-hand="open">
+        <path d="M-8,-8 C-12,2 -13,9 -12,16 L-18,32 C-19,37 -14,38 -13,34 L-8,22 L-9,41 C-9,46 -3,46 -3,41 L-1,23 L2,43 C3,48 8,47 8,42 L5,22 L12,37 C14,41 18,39 17,35 L11,17 C11,8 10,0 8,-8Z" fill={tone.base} stroke={INK} strokeWidth={2.2} strokeLinejoin="round" />
+        <path d="M9,0 C16,3 22,8 26,15 C28,20 23,22 20,18 C16,14 12,13 8,13Z" fill={tone.base} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+        <path d="M-7,12 C-3,16 3,16 8,11" {...line} />
+      </g>
+      <g data-hand="fist">
+        <path d="M-9,-7 C-14,2 -14,12 -11,19 C-7,25 6,26 11,20 C15,12 14,2 9,-7Z" fill={tone.base} stroke={INK} strokeWidth={2.3} strokeLinejoin="round" />
+        <path d="M4,-6 C8,6 8,16 4,23 C8,23 10,21 11,20 C15,12 14,2 9,-7Z" fill={tone.shade} />
+        <path d="M-6,8 C-7,14 -7,18 -6,22 M-1,8 C-1,14 -1,19 0,24 M5,8 C6,13 6,18 5,22 M-11,8 C-4,5 4,5 11,8" {...line} />
+        <path d="M11,0 C15,5 14,12 8,15 C3,17 -2,16 -3,13 C-3,10 3,11 5,8 C6,5 6,3 5,1Z" fill={tone.base} stroke={INK} strokeWidth={1.9} strokeLinejoin="round" />
+      </g>
     </g>
   );
 }
 
 export function torsoPath(S: number, wa: number, hip: number) {
-  return `M${-S * 0.34},-580 C${-S * 0.7},-572 ${-S},-568 ${-S},-540 C${-S * 0.97},-498 ${-wa * 1.12},-460 ${-wa},-410 L${-hip},-338 L${hip},-338 L${wa},-410 C${wa * 1.12},-460 ${S * 0.97},-498 ${S},-540 C${S},-568 ${S * 0.7},-572 ${S * 0.34},-580Z`;
+  return `M${-S * 0.3},-584 C${-S * 0.46},-570 ${-S * 0.7},-566 ${-S * 0.88},-557 C${-S * 1.04},-547 ${-S * 1.02},-526 ${-S * 0.95},-508 C${-S * 0.88},-478 ${-wa * 1.02},-448 ${-wa},-416 C${-wa * 1.02},-388 ${-hip * 1.04},-366 ${-hip},-338 L${hip},-338 C${hip * 1.04},-366 ${wa * 1.02},-388 ${wa},-416 C${wa * 1.02},-448 ${S * 0.88},-478 ${S * 0.95},-508 C${S * 1.02},-526 ${S * 1.04},-547 ${S * 0.88},-557 C${S * 0.7},-566 ${S * 0.46},-570 ${S * 0.3},-584Z`;
 }
 export function torsoShade(S: number, wa: number, hip: number) {
-  return `M${S * 0.3},-579 C${S * 0.62},-520 ${S * 0.42},-470 ${wa * 0.34},-410 L${hip * 0.24},-338 L${hip},-338 L${wa},-410 C${wa * 1.12},-460 ${S * 0.97},-498 ${S},-540 C${S},-568 ${S * 0.7},-572 ${S * 0.3},-579Z`;
+  return `M${S * 0.3},-579 C${S * 0.62},-520 ${S * 0.42},-470 ${wa * 0.34},-410 L${hip * 0.24},-338 L${hip},-338 C${hip * 1.04},-366 ${wa * 1.02},-388 ${wa},-416 C${wa * 1.02},-448 ${S * 0.88},-478 ${S * 0.95},-508 C${S * 1.02},-526 ${S * 1.04},-547 ${S * 0.88},-557 C${S * 0.7},-566 ${S * 0.46},-570 ${S * 0.3},-579Z`;
 }
 export function Torso({ S, wa, hip, tone, children }: { S: number; wa: number; hip: number; tone: Tone; children?: ReactNode }) {
   return (
     <>
       <path d={torsoPath(S, wa, hip)} fill={tone.base} stroke={INK} strokeWidth={3} />
       <path d={torsoShade(S, wa, hip)} fill={tone.shade} />
-      {children}
+      <g data-face="front">{children}</g>
+      {/* From behind: a seam down the spine, the shoulder blades, the small of the back. */}
+      <path data-face="back" style={{ display: 'none' }} d={`M0,-582 Q5,-480 0,-372 M${-S * 0.62},-548 Q${-S * 0.2},-520 ${-S * 0.24},-478 M${S * 0.62},-548 Q${S * 0.2},-520 ${S * 0.24},-478 M${-wa * 0.7},-420 Q0,-404 ${wa * 0.7},-420`} stroke={INK} strokeWidth={2.4} strokeLinecap="round" fill="none" opacity={0.6} />
     </>
   );
 }

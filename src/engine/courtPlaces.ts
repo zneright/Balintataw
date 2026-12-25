@@ -146,10 +146,12 @@ const RING = { cx: 800, cz: 0, r: 1500, n: 24 };
 /** Between these angles there are no stands, only pillars of light and a very long fall. */
 const OPEN = (a: number) => a > 0 && a < 60;
 /** One bay of the stands. Row 0 is the barrier wall; the rest are people. */
-const bay = (row: number, i: number) => bitmap(`arena${row}-${i % 3}`, 400, [250, 430, 640, 880, 1060][row], (c) => {
+const bay = (row: number, i: number, empty = false) => bitmap(`arena${row}-${i % 3}${empty ? 'x' : ''}`, 400, [250, 430, 640, 880, 1060][row], (c) => {
   const h = [250, 430, 640, 880, 1060][row]; const r = rng(2000 + row * 10 + (i % 3));
   if (row === 4) { c.fillStyle = '#e8cfa4'; c.fillRect(0, 60, 400, h); c.fillStyle = '#b98f6a'; c.beginPath(); c.arc(200, 210, 84, Math.PI, 0); c.lineTo(284, 420); c.lineTo(116, 420); c.fill(); c.fillStyle = '#6d4638'; c.beginPath(); c.arc(210, 216, 68, Math.PI, 0); c.lineTo(278, 420); c.lineTo(142, 420); c.fill(); poly(c, [[-20, 80], [30, 0], [370, 0], [420, 80]], '#b1452e'); c.fillStyle = '#7a2a20'; c.fillRect(-20, 66, 440, 16); c.fillStyle = '#e8ad48'; c.fillRect(0, 82, 400, 14); stroke(c, 0, 96, 400, 96, 8); return; }
   if (row) { c.fillStyle = row % 2 ? '#cfae84' : '#dcbf94'; c.fillRect(0, 120, 400, h); c.fillStyle = '#8d6549'; c.fillRect(0, 128, 400, 20);
+    // Nobody left: bare steps, some of them split, and what people dropped when they ran.
+    if (empty) { for (let y = 150; y < h; y += 96) { c.fillStyle = 'rgba(70,40,34,.5)'; c.fillRect(0, y, 400, 14); } for (let k = 0; k < 3; k++) { const x = r() * 380; stroke(c, x, 120, x + (r() - 0.5) * 130, 330, 7, '#3a2320', k); } c.fillStyle = BANNERS[(r() * 5) | 0][2]; c.fillRect(40 + r() * 280, 104, 54, 18); return; }
     for (let k = 0; k < 2; k++) for (let x = 14 + k * 19; x < 400; x += 38) { const y = 66 + k * 44 + r() * 14; const [cloth, dark] = [BANNERS[(r() * 5) | 0][1], BANNERS[(r() * 5) | 0][2]]; c.fillStyle = r() > 0.4 ? cloth : dark; c.beginPath(); c.roundRect(x - 16, y + 10, 32, 60, 9); c.fill(); disc(c, x, y, 12, ['#6d4532', '#4a2c24', '#8a5c42'][(r() * 3) | 0]); if (r() > 0.72) { c.fillStyle = '#6d4532'; c.fillRect(x - 20, y - 26, 6, 40); c.fillRect(x + 13, y - 32, 6, 44); } } return; }
   c.fillStyle = '#ead2a8'; c.fillRect(0, 0, 400, h); c.fillStyle = '#b98f6a'; c.fillRect(0, 60, 400, 14); c.fillStyle = '#c79f74'; c.fillRect(0, 190, 400, 60); c.fillStyle = '#e8ad48'; c.fillRect(0, 0, 400, 18); stroke(c, 0, 18, 400, 18, 8); stroke(c, 0, 248, 400, 248, 12); for (let x = 0; x < 400; x += 100) stroke(c, x, 74, x, 190, 6, '#8d6549', x); crest(c, i % 5, 200, 132, 0.62, '#a4202c');
 });
@@ -186,15 +188,28 @@ function arenaFloor(sp: Space, spec: BackdropSpec, elapsed: number, t: number) {
 function arena(sp: Space, s: Shot) {
   const { ctx } = sp; const { time: t, elapsed, spec } = s;
   // Four rows of people, the back one highest; a wave goes round them now and then.
-  for (let row = 4; row >= 0; row--) { const h = [250, 430, 640, 880, 1060][row]; const wave = row && row < 4 ? Math.sin(t * 0.006 + row * 1.7) * 7 : 0; drum(sp, { ...RING, r: RING.r + [0, 190, 400, 610, 800][row], h: h + wave, strips: 2, skip: OPEN }, (i) => bay(row, i)); }
+  for (let row = 4; row >= 0; row--) { const h = [250, 430, 640, 880, 1060][row]; const wave = row && row < 4 ? Math.sin(t * 0.006 + row * 1.7) * 7 : 0; drum(sp, { ...RING, r: RING.r + [0, 190, 400, 610, 800][row], h: h + wave, strips: 2, skip: spec.empty ? (a) => OPEN(a) || (row > 0 && (a % 97) / 97 > 1.02 - row * 0.13) : OPEN }, (i) => bay(row, i, spec.empty)); }
   const things: Thing[] = [];
   BANNERS.forEach((_, k) => { const a = ((78 + k * 32) / 180) * Math.PI; const x = 800 + Math.cos(a) * 1900; const z = Math.sin(a) * 1900; things.push({ x, z, near: 200, draw: () => sp.plane(z, (c) => { c.save(); c.translate(0, -560); banner(c, k, x, 1080, t * 1.5); c.restore(); }, x) }); });
+  if (spec.empty) { inOrder(sp, things.filter((_, i) => i % 2 === 0)); arenaFloor(sp, spec, elapsed, t); return; }
   // The barrier: six pillars, and light strung between them.
   const post = (i: number): [number, number] => { const a = ((-2 + i * 12.8) / 180) * Math.PI; return [800 + Math.cos(a) * 1490, Math.sin(a) * 1490]; };
   for (let i = 0; i < 6; i++) { const [x, z] = post(i); things.push({ x, z, near: 150, draw: () => { sp.plane(z, (c) => { c.fillStyle = INK; c.fillRect(x - 46, -640, 92, 644); c.fillStyle = '#f0dcb4'; c.fillRect(x - 38, -636, 76, 636); c.fillStyle = '#b98f6a'; c.fillRect(x + 6, -636, 32, 636); for (let y = -560; y < 0; y += 110) { c.fillStyle = '#ffd77a'; c.fillRect(x - 16, y, 32, 62); } poly(c, [[x - 60, -630], [x, -750], [x + 60, -630]], '#e8ad48'); }, x); lit(ctx, () => { spot(sp, x, 330, z, 330, '255,206,110', 0.5 + 0.12 * Math.sin(t * 0.003 + i)); });
     if (i < 5) { const [x1, z1] = post(i + 1); if (sp.beyond(x1, z1, -200)) lit(ctx, () => { for (let k = 0; k < 4; k++) { const a = sp.p(x, 120 + k * 130, z); const b = sp.p(x1, 120 + k * 130, z1); ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 0.004 + k * 2 + i); brush(ctx, Array.from({ length: 9 }, (_, q) => [lerp(a[0], b[0], q / 8), lerp(a[1], b[1], q / 8) + Math.sin(q * 1.4 + t * 0.008 + k) * 7]), 11, '#ffdf8a', k); } ctx.globalAlpha = 1; }); } } }); }
   inOrder(sp, things);
   arenaFloor(sp, spec, elapsed, t);
+}
+/** The last day of Alapaap: a black sun, a burning ring round it, and pieces of the city going up instead of down. */
+function lastSky(sp: Space, t: number) {
+  const { ctx } = sp;
+  wipe(ctx, vgrad(ctx, -700, 900, [[0, '#0b0514'], [0.45, '#3a0f22'], [0.8, '#a83224'], [1, '#f08a3c']]));
+  panorama(sp, 'arena-last', (c) => { range(c, 21, 720, 130, '#2a1020', '#7a2a24'); clouds(c, 2110, 560, 800, '90,24,34', 0.95, 60); });
+  for (const [X, Z] of [[800, 4200], [-3300, -900], [4900, -900]] as const) {
+    if (!sp.beyond(X, Z, 400)) continue; const [x, y] = sp.p(X, 2150, Z); const q = sp.s(Z, X) * 560;
+    lit(ctx, () => { const g = ctx.createRadialGradient(x, y, q * 0.9, x, y, q * 2.6); g.addColorStop(0, 'rgba(255,190,110,.95)'); g.addColorStop(0.25, 'rgba(255,90,50,.5)'); g.addColorStop(1, 'rgba(255,60,40,0)'); ctx.fillStyle = g; ctx.fillRect(x - q * 3, y - q * 3, q * 6, q * 6); });
+    ctx.fillStyle = '#08040c'; ctx.beginPath(); ctx.arc(x, y, q, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffe2a8'; ctx.lineWidth = q * 0.05; ctx.stroke();
+  }
+  const r = rng(2140); for (let i = 0; i < 26; i++) { const a = r() * TAU; const d = 2400 + r() * 1700; const x = 800 + Math.cos(a) * d; const z = Math.sin(a) * d; const up = 300 + ((r() * 2400 + t * (0.02 + r() * 0.03)) % 2400); if (!sp.beyond(x, z, 300)) continue; const [px, py] = sp.p(x, up, z); const q = sp.s(z, x) * (50 + r() * 130); ctx.save(); ctx.translate(px, py); ctx.rotate(t * 0.0002 * (r() - 0.5) + i); poly(ctx, [[-q, -q * 0.3], [-q * 0.2, -q * 0.7], [q, -q * 0.2], [q * 0.6, q * 0.6], [-q * 0.5, q * 0.5]], i % 3 ? '#2c1622' : '#4a2228'); ctx.restore(); }
 }
 function noonSky(sp: Space, t: number) {
   const { ctx } = sp;
@@ -207,7 +222,7 @@ function noonSky(sp: Space, t: number) {
 function colosseum(s: Shot) {
   const { ctx, cam, time: t, spec } = s;
   onStage(ctx, cam, lensOf(s), (sp) => {
-    noonSky(sp, t);
+    if (spec.empty && !spec.cleared) lastSky(sp, t); else noonSky(sp, t);
     if (spec.rampart) {
       // The roof above the stands: tile underfoot, and the ring like a coin at the bottom of a well.
       sp.sunk(1500, 1900, () => arena(sp, s));

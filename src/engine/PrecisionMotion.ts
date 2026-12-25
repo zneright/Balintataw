@@ -40,8 +40,8 @@ export interface PrecisionStrike {
   persistGroundMark?: GroundMark;
 }
 
-/** The brief's ranges, opened just enough for its two named exceptions: a 160 ms coil and a 125 ms freeze. */
-const LIMITS = { anticipationMs: [100, 160], smearMs: [55, 85], hitStopMs: [75, 125], followThroughMs: [220, 360] } as const;
+/** The swing itself stays sharp. The wind-up may be held for as long as it takes to be read. */
+const LIMITS = { anticipationMs: [100, 420], smearMs: [55, 100], hitStopMs: [75, 125], followThroughMs: [220, 360] } as const;
 type Timed = keyof typeof LIMITS;
 const hold = (k: Timed, v: number) => Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], v));
 
@@ -72,16 +72,16 @@ export function toJoints(p: JointPose): Joints {
   return {
     roll: 0, dy: p.pelvisOffsetY, torso, head: p.headDeg,
     aUp: p.rShoulderDeg, aLo: p.rElbowDeg, aW: p.weaponDeg, bUp: p.lShoulderDeg, bLo: p.lElbowDeg, bW: 0,
-    legA: spread(-a.x), legB: spread(b.x), fA: raised(a.y, b.y), fB: raised(b.y, a.y),
+    legA: spread(-a.x), legB: spread(b.x), fA: raised(a.y, b.y), fB: raised(b.y, a.y), cross: 0, heels: 0, knee: 0,
   };
 }
 
 /** The eight stances every fight is written in. */
 export const PRESETS = {
-  GUARD_LOW: { pelvisOffsetY: 72, torsoDeg: 17, headDeg: -9, rShoulderDeg: -12, rElbowDeg: -58, weaponDeg: -50, lShoulderDeg: 38, lElbowDeg: -92, rHipDeg: -25, rKneeDeg: 35, lHipDeg: 60, lKneeDeg: 50 },
-  COIL_WINDUP: { pelvisOffsetY: 84, torsoDeg: -29, headDeg: 19, rShoulderDeg: 72, rElbowDeg: 58, weaponDeg: 46, lShoulderDeg: 34, lElbowDeg: -86, rHipDeg: -25, rKneeDeg: 35, lHipDeg: 45, lKneeDeg: 45 },
-  DASH_LUNGE: { pelvisOffsetY: 58, torsoDeg: 41, headDeg: -27, rShoulderDeg: 82, rElbowDeg: 20, weaponDeg: 12, lShoulderDeg: 34, lElbowDeg: -104, rHipDeg: -20, rKneeDeg: 30, lHipDeg: 50, lKneeDeg: 45 },
-  SLASH_EXTEND: { pelvisOffsetY: 70, torsoDeg: 36, headDeg: -16, rShoulderDeg: -62, rElbowDeg: -18, weaponDeg: 6, lShoulderDeg: 86, lElbowDeg: 20, rHipDeg: -33, rKneeDeg: 22, lHipDeg: 62, lKneeDeg: 48 },
+  GUARD_LOW: { pelvisOffsetY: 72, torsoDeg: 17, headDeg: -9, rShoulderDeg: -12, rElbowDeg: -58, weaponDeg: -50, lShoulderDeg: 38, lElbowDeg: -124, rHipDeg: -25, rKneeDeg: 35, lHipDeg: 60, lKneeDeg: 50 },
+  COIL_WINDUP: { pelvisOffsetY: 84, torsoDeg: -29, headDeg: 19, rShoulderDeg: 72, rElbowDeg: 58, weaponDeg: 46, lShoulderDeg: 34, lElbowDeg: -128, rHipDeg: -25, rKneeDeg: 35, lHipDeg: 45, lKneeDeg: 45 },
+  DASH_LUNGE: { pelvisOffsetY: 58, torsoDeg: 41, headDeg: -27, rShoulderDeg: 82, rElbowDeg: 20, weaponDeg: 12, lShoulderDeg: 34, lElbowDeg: -130, rHipDeg: -20, rKneeDeg: 30, lHipDeg: 50, lKneeDeg: 45 },
+  SLASH_EXTEND: { pelvisOffsetY: 70, torsoDeg: 36, headDeg: -16, rShoulderDeg: -62, rElbowDeg: -18, weaponDeg: 6, lShoulderDeg: 36, lElbowDeg: -128, rHipDeg: -33, rKneeDeg: 22, lHipDeg: 62, lKneeDeg: 48 },
   CLASH_BRACE: { pelvisOffsetY: 56, torsoDeg: 21, headDeg: -11, rShoulderDeg: -30, rElbowDeg: -74, weaponDeg: -48, lShoulderDeg: 8, lElbowDeg: -106, rHipDeg: -26, rKneeDeg: 34, lHipDeg: 44, lKneeDeg: 46 },
   AIR_VAULT: { pelvisOffsetY: -34, torsoDeg: 26, headDeg: -10, rShoulderDeg: 138, rElbowDeg: 26, weaponDeg: 26, lShoulderDeg: 66, lElbowDeg: -20, rHipDeg: 26, rKneeDeg: 82, lHipDeg: 80, lKneeDeg: 58 },
   SKID_RECOIL: { pelvisOffsetY: 88, torsoDeg: 27, headDeg: -13, rShoulderDeg: 50, rElbowDeg: -46, weaponDeg: 118, lShoulderDeg: 66, lElbowDeg: -26, rHipDeg: -34, rKneeDeg: 28, lHipDeg: 58, lKneeDeg: 44 },

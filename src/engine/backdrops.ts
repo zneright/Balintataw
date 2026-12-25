@@ -1,3 +1,4 @@
+import { furniture } from './furniture';
 import type { BackdropSpec } from '../types/episode';
 import type { BackdropId } from '../types/episode';
 import { MYTH_PLACES } from './mythPlaces';
@@ -7,12 +8,13 @@ import { artwork, claimLayers, disc, drawCover, glow, layer, poly, vgrad, withDe
 import { PLACES } from './places';
 import { PLACES_ARC2 } from './places2';
 import { UNDER_PLACES } from './underPlaces';
+import { kitchenPlace } from './kitchenPlace';
 import { STAGE_PLACES, paintAnvil, useMatte } from './stagePlaces';
 import { L, R, basalt, clouds, coralBridge, flick, house, invertedTemple, smokePlume, type Painter, type Shot } from './scenery';
 
 export type { Shot } from './scenery';
 import { COURT_PLACES } from './courtPlaces';
-import { DAWN_PLACES } from './dawnPlaces';
+import { DAWN_PLACES, portPlace } from './dawnPlaces';
 import { SKY_PLACES } from './skyPlaces';
 
 const bantayBato: Painter = {
@@ -427,15 +429,37 @@ const voidPainter: Painter = {
 
 useMatte(bantayBato);
 const PAINTERS: Record<BackdropId, Painter> = {
-  ...STAGE_PLACES, ...UNDER_PLACES, ...DAWN_PLACES, ...SKY_PLACES,
+  forge_kusina: kitchenPlace, ...STAGE_PLACES, ...UNDER_PLACES, ...DAWN_PLACES, ...SKY_PLACES,
   'bantay-bato': bantayBato, forge, 'forge-door': forgeDoor, plaza, 'burning-village': village, void: voidPainter, ...PLACES, ...PLACES_ARC2, ...COURT_PLACES, ...MYTH_PLACES, ...NORTH_PLACES,
+  // Built all the way round, so the lens can go all the way round.
+  alapaap_sky_docks: portPlace, pale_scale_flagship: SKY_PLACES.pale_scale_flagship_brig,
 };
 
+/** Places that were painted for one hour of the day, or one country, and are visited at another. The people are drawn after, so only the room changes. */
+function gradeRoom({ ctx, spec }: Shot) {
+  const night = spec.night && (spec.id === 'coral_bridge_and_pasig_ulap' || spec.id === 'five_crowns_colosseum' || spec.id === 'alapaap_sky_galleon_deck'); const marble = spec.marble && spec.id === 'purge_catacombs';
+  const last = spec.empty && !spec.cleared && spec.id === 'five_crowns_colosseum';
+  if (!night && !marble && !last) return;
+  const { width: w, height: h } = ctx.canvas; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const wash = (op: GlobalCompositeOperation, fill: string | CanvasGradient) => { ctx.globalCompositeOperation = op; ctx.fillStyle = fill; ctx.fillRect(0, 0, w, h); };
+  if (last) {
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, '#d88a8a'); g.addColorStop(0.7, '#8a5470'); g.addColorStop(1, '#4e3558'); wash('multiply', g);
+  } else if (night) {
+    wash('saturation', 'rgba(70,80,120,.45)'); const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#182454'); g.addColorStop(0.55, '#33477f'); g.addColorStop(1, '#3a4672'); wash('multiply', g);
+    const m = ctx.createRadialGradient(w * 0.74, h * 0.14, 0, w * 0.74, h * 0.14, w * 0.5); m.addColorStop(0, 'rgba(170,200,255,.34)'); m.addColorStop(1, 'rgba(170,200,255,0)'); wash('screen', m);
+  } else {
+    wash('color', 'rgba(214,150,86,.82)'); wash('multiply', '#ffe6c4');
+    const l = ctx.createRadialGradient(w * 0.5, h * 0.52, 0, w * 0.5, h * 0.52, w * 0.6); l.addColorStop(0, 'rgba(255,170,80,.26)'); l.addColorStop(1, 'rgba(255,170,80,0)'); wash('screen', l);
+  }
+  ctx.restore();
+}
 export function paintBackdrop(s: Shot) {
   claimLayers(s.spec.id);
   const img = s.spec.imageUrl ? artwork(s.spec.imageUrl) : null;
   if (img) drawCover(s.ctx, img, s.cam);
   else PAINTERS[s.spec.id].back(s);
+  gradeRoom(s);
+  if (s.spec.things) furniture(s, s.spec.things, s.elapsed);
   if (s.spec.pillar) paintPillar(s, s.spec.pillar);
 }
 function paintPillar({ ctx, cam, elapsed }: Shot, p: NonNullable<BackdropSpec['pillar']>) {

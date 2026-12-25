@@ -10,8 +10,24 @@ body { font-family: var(--font-sans); color: #f4e9dc; -webkit-font-smoothing: an
 :focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; }
 button { cursor: pointer; }
 
-/* Largest 16:9 frame that fits the window. */
-.stage { width: min(100vw, 177.78dvh); aspect-ratio: 16 / 9; container-type: size; user-select: none; }
+/* A phone held upright still watches lying down: the whole player is turned a quarter to the right. */
+.player { inset: 0; container: player / size; touch-action: manipulation; -webkit-tap-highlight-color: transparent; --cut-l: env(safe-area-inset-left, 0px); --cut-r: env(safe-area-inset-right, 0px); --cut-b: env(safe-area-inset-bottom, 0px); }
+@media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+  .player { inset: auto; top: 0; left: 100dvw; width: 100dvh; height: 100dvw; transform: rotate(90deg); transform-origin: 0 0; --cut-l: env(safe-area-inset-top, 0px); --cut-r: env(safe-area-inset-bottom, 0px); --cut-b: env(safe-area-inset-left, 0px); }
+}
+/* Largest 16:9 frame that fits the player. */
+.stage { width: min(100cqw, 177.78cqh); aspect-ratio: 16 / 9; container-type: size; user-select: none; }
+.controls { padding-left: max(1rem, var(--cut-l)); padding-right: max(1rem, var(--cut-r)); padding-bottom: max(0.75rem, var(--cut-b)); }
+@container player (min-width: 900px) and (min-height: 521px) { .controls { padding-left: max(2rem, var(--cut-l)); padding-right: max(2rem, var(--cut-r)); } }
+/* Little height: one row of buttons, and the settings behind a gear. */
+.gear { display: none; }
+@container player (max-height: 520px) {
+  .controls { padding-top: 1.25rem; padding-bottom: max(0.35rem, var(--cut-b)); }
+  .lifted { bottom: 5.4rem; }
+  .gear { display: block; }
+  .settings { display: none; }
+  .settings[data-open='true'] { display: flex; position: absolute; right: max(1rem, var(--cut-r)); bottom: 100%; margin: 0; flex-direction: column; align-items: flex-end; gap: 0.5rem; padding: 0.75rem; border-radius: 4px; background: rgb(10 7 8 / 0.94); }
+}
 .vignette { background: radial-gradient(ellipse 78% 80% at 50% 48%, transparent 52%, rgb(4 2 4 / 0.72) 100%); }
 .home-shade { background: linear-gradient(to top, rgb(5 4 6 / 0.94) 0%, rgb(5 4 6 / 0.68) 48%, rgb(5 4 6 / 0.2) 100%); }
 .baybayin { font-family: 'Noto Sans Tagalog', sans-serif; }

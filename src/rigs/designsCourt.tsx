@@ -10,7 +10,7 @@ const both = (fn: (k: 0 | 1) => ReactNode) => [fn(0), fn(1)] as Two;
 type Tone = ReturnType<typeof t>;
 
 /** Long robes over a sash; everything about them but the cut of the collar comes from their kingdom. */
-const robed = (o: { who: 'envoyEarth' | 'envoyNature' | 'attendant'; skin: Tone; robe: Tone; under: Tone; trim: string; build: number; scale: number; head: number; over: ReactNode }): Design => {
+export const robed = (o: { who: Parameters<typeof portraitOf>[0]; skin: Tone; robe: Tone; under: Tone; trim: string; build: number; scale: number; head: number; over: ReactNode }): Design => {
   const p = portraitOf(o.who); const S = o.build;
   return {
     scale: o.scale, shoulder: S, neckW: S > 62 ? 18 : 14, headScale: o.head,

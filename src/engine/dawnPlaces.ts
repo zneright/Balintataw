@@ -292,13 +292,14 @@ const ridgeCairn: Painter = {
           poly(c, [[bx - 3000, 900], [bx - 2400, 0], [bx - 1500, -620], [bx - 760, -1250], [bx - 520, -1330], [bx - 300, -1040], [bx - 40, -960], [bx + 240, -1090], [bx + 420, -1400], [bx + 700, -1240], [bx + 1500, -560], [bx + 2400, 0], [bx + 3000, 900]], '#4c4250');
           poly(c, [[bx - 3000, 900], [bx - 2400, 0], [bx - 1500, -620], [bx - 760, -1250], [bx - 520, -1330], [bx - 460, -900], [bx - 900, -300], [bx - 1000, 0], [bx - 1150, 900]], '#8a6a60');
           brush(c, [[bx - 1500, -620], [bx - 760, -1250], [bx - 520, -1330], [bx - 300, -1040], [bx - 40, -960], [bx + 240, -1090], [bx + 420, -1400], [bx + 700, -1240], [bx + 1500, -560]], 22, INK, 4);
-          for (let k = 0; k < 6; k++) brush(c, [[bx - 260 + k * 110, -980], [bx - 330 + k * 130, -640], [bx - 300 + k * 140, -330 + k * 30]], 20, k % 2 ? '#d9501e' : '#7a2616', k);
+          if (spec.peace) { c.save(); c.beginPath(); [[-3000, 900], [-2400, 0], [-1500, -620], [-760, -1250], [-520, -1330], [-300, -1040], [-40, -960], [240, -1090], [420, -1400], [700, -1240], [1500, -560], [2400, 0], [3000, 900]].forEach(([x, y], i) => (i ? c.lineTo(bx + x, y) : c.moveTo(bx + x, y))); c.clip(); c.fillStyle = vgrad(c, -1300, 300, [[0, 'rgba(120,150,120,.25)'], [0.45, 'rgba(96,146,84,.85)'], [1, 'rgba(126,168,84,.95)']]); c.fillRect(bx - 3000, -1500, 6000, 2500); c.restore(); }
+          else for (let k = 0; k < 6; k++) brush(c, [[bx - 260 + k * 110, -980], [bx - 330 + k * 130, -640], [bx - 300 + k * 140, -330 + k * 30]], 20, k % 2 ? '#d9501e' : '#7a2616', k);
         }, bx);
-        lit(ctx, () => spot(sp, bx + 20, 1040, bz, 1300, '255,96,36', 0.7, 0.6));
-        for (let i = 0; i < 12; i++) { const k = wrap(t * 0.00007 + i / 12, 1); const [x, y] = sp.p(bx - k * 900, 1040 + k * 1500, bz); glow(ctx, x, y, 170 + k * 380, i % 2 ? '58,46,56' : '96,74,76', 0.8 * Math.sin(k * Math.PI)); }
+        if (!spec.peace) lit(ctx, () => spot(sp, bx + 20, 1040, bz, 1300, '255,96,36', 0.7, 0.6));
+        if (!spec.peace) for (let i = 0; i < 12; i++) { const k = wrap(t * 0.00007 + i / 12, 1); const [x, y] = sp.p(bx - k * 900, 1040 + k * 1500, bz); glow(ctx, x, y, 170 + k * 380, i % 2 ? '58,46,56' : '96,74,76', 0.8 * Math.sin(k * Math.PI)); }
       }
       // The Empire has come to look at what it paid for.
-      for (const [x, h, z, k] of [[1750, 1240, 3300, 0.8], [-560, 1500, 3900, 0.62], [2900, 1000, 4600, 0.7]]) if (sp.beyond(x, z, 0)) { const [px, py] = sp.p(x, h, z); dreadnought(ctx, px, py, k * sp.s(z, x) * 1.5, t); }
+      if (!spec.peace) for (const [x, h, z, k] of [[1750, 1240, 3300, 0.8], [-560, 1500, 3900, 0.62], [2900, 1000, 4600, 0.7]]) if (sp.beyond(x, z, 0)) { const [px, py] = sp.p(x, h, z); dreadnought(ctx, px, py, k * sp.s(z, x) * 1.5, t); }
       if (!sp.edgeOn) {
         sp.face([[-2600, 0, -2600], [4200, 0, -2600], [4200, 0, 900], [2600, 0, 1200], [-1000, 0, 1200], [-2600, 0, 900]], '#7f8f4c', 8);
         sp.face([[-2600, 0, -900], [4200, 0, -700], [4200, 0, -100], [-2600, 0, 60]], '#96a257');
@@ -419,6 +420,7 @@ function docks(s: Shot) {
     inOrder(sp, near);
   }, s.view);
 }
+export const portPlace: Painter = { back: docks };
 const coral: Painter = { back: (s) => (s.spec.docks ? docks(s) : bridge(s)) };
 
 /* ------------------------------------------------ 5. through the golden clouds --- */

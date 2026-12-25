@@ -20,7 +20,9 @@ const EMITS: Partial<Record<VfxId, { rgb: string; r: number; a: number }>> = {
   tide: { rgb: '110,170,255', r: 420, a: 0.45 }, gale: { rgb: '92,240,218', r: 380, a: 0.35 }, windring: { rgb: '92,240,218', r: 330, a: 0.5 }, bolt: { rgb: '190,255,240', r: 260, a: 0.4 },
   aura: { rgb: '255,204,110', r: 420, a: 0.42 }, solar: { rgb: '255,214,120', r: 480, a: 0.5 }, choir: { rgb: '216,230,255', r: 640, a: 0.42 }, drain: { rgb: '255,196,90', r: 360, a: 0.4 },
   flare: { rgb: '255,244,214', r: 620, a: 0.6 }, impact: { rgb: '255,240,214', r: 420, a: 0.7 }, heatdraw: { rgb: '255,150,60', r: 360, a: 0.5 }, frostcreep: { rgb: '150,214,255', r: 340, a: 0.45 }, gravity: { rgb: '150,110,255', r: 460, a: 0.4 },
+  bestow: { rgb: '255,96,60', r: 460, a: 0.5 },
   beam: { rgb: '255,240,255', r: 460, a: 0.6 }, sun: { rgb: '255,120,130', r: 760, a: 0.7 }, rune: { rgb: '255,190,90', r: 200, a: 0.3 },
+  serpent: { rgb: '255,120,40', r: 760, a: 0.62 }, colossus: { rgb: '255,84,30', r: 1000, a: 0.62 }, siphon: { rgb: '80,150,255', r: 420, a: 0.45 }, bluevein: { rgb: '90,165,255', r: 460, a: 0.6 },
 };
 export function emits(v: VfxCue): { rgb: string; r: number; a: number } | null {
   if (v.type === 'mandala') return { rgb: KINGDOMS[v.kingdom ?? 'eclipse'].main, r: 420 * (v.amount ?? 1), a: 0.5 };

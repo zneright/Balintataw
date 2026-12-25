@@ -1,6 +1,6 @@
 import type { BattleScar, CameraAngle, CameraMove } from '../types/episode';
 import { TAU, clamp, project, rng, type Cam, type Mat } from './math';
-import { glow, poly, type Ctx } from './paint';
+import { glow, poly, type Ctx, tongsArt } from './paint';
 
 /**
  * CAMERA STAGE
@@ -55,12 +55,14 @@ export function framing(a?: CameraAngle, x = 800): CameraMove | undefined {
   return { from: { x, y, zoom, rot }, to: { zoom: zoom + by, rot: rot * 0.86 }, ease: 'linear' };
 }
 /** Where the orbiting lens sees a point of the actors' plane, and how much nearer or further it has come. */
-export function circled(cam: Cam, l: Lens, x: number, y: number): [x: number, y: number, k: number] {
+export function circled(cam: Cam, l: Lens, x: number, y: number, z = 0): [x: number, y: number, k: number] {
   const a = ((cam.orbit ?? 0) / 180) * Math.PI;
-  if (!a) return [x, y, 1];
-  const k = l.D / Math.max(l.D * 0.35, l.D + (x - PIVOT) * Math.sin(a));
-  return [cam.x + (PIVOT + (x - PIVOT) * Math.cos(a) - cam.x) * k, l.hy + (y - l.hy) * k, k];
+  if (!a && !z) return [x, y, 1];
+  const k = l.D / Math.max(l.D * 0.3, l.D + (x - PIVOT) * Math.sin(a) + z * Math.cos(a));
+  return [cam.x + (PIVOT + (x - PIVOT) * Math.cos(a) - z * Math.sin(a) - cam.x) * k, l.hy + (y - l.hy) * k, k];
 }
+/** How flat the floor lies at this distance: a circle on the ground is drawn this much shorter than it is wide. */
+export const floorTilt = (l: Lens, k = 1) => clamp(((FLOOR - l.hy) * k) / l.D, 0.05, 0.75);
 /** Where a body of this apparent scale stands when it is that far from the lens. */
 export const feetAt = (a: CameraAngle, scale: number) => LENSES[a].hy + (FLOOR - LENSES[a].hy) * scale;
 
@@ -71,6 +73,8 @@ export class Space {
   /** Everything drawn now lies this far below, and this far beyond, the place the actors stand. */
   private drop = 0;
   private back = 0;
+  /** The set has been slid this far, so that the same marks stand in another part of the room. */
+  side = 0;
   /** `yaw` turns the whole set around the actors' mark, in degrees. */
   constructor(readonly ctx: Ctx, readonly cam: Cam, readonly lens: Lens, readonly yaw = 0) {
     const a = (yaw / 180) * Math.PI;
@@ -78,13 +82,13 @@ export class Space {
     this.cos = Math.cos(a);
   }
   /** World floor position to lens position: across, and away. */
-  v(X: number, z0: number): [number, number] { const z = z0 + this.back; return [PIVOT + (X - PIVOT) * this.cos - z * this.sin, (X - PIVOT) * this.sin + z * this.cos]; }
+  v(X: number, z0: number): [number, number] { const z = z0 + this.back; const x = X + this.side - PIVOT; return [PIVOT + x * this.cos - z * this.sin, x * this.sin + z * this.cos]; }
   /** Draw a place seen from high above: from its own balcony, or its roof. */
   sunk(drop: number, back: number, fn: () => void) { this.drop = drop; this.back = back; fn(); this.drop = this.back = 0; }
   /** Is this spot on the far side of the actors, where the set belongs? */
   beyond(X: number, z: number, by = -60) { return this.v(X, z)[1] > by; }
   /** Where the lens itself stands in the world. */
-  get eye(): [number, number] { const x = this.cam.x - PIVOT; return [PIVOT + x * this.cos - this.lens.D * this.sin, -x * this.sin - this.lens.D * this.cos]; }
+  get eye(): [number, number] { const x = this.cam.x - PIVOT; return [PIVOT - this.side + x * this.cos - this.lens.D * this.sin, -x * this.sin - this.lens.D * this.cos]; }
   /** Could a thing of this reach, standing here, be in the picture? */
   inFrame(X: number, z: number, reach: number) {
     const [x, d] = this.v(X, z);
@@ -133,7 +137,7 @@ export class Space {
       if (ad < near || bd < near) continue;
       const [lx, ly] = this.put(ax, h, ad);
       const [rx, ry] = this.put(bx, h, bd);
-      if (rx <= lx || rx < -1200 || lx > 2800) continue;
+      if (rx <= lx || rx < this.cam.x - 2600 || lx > this.cam.x + 2600) continue;
       const base = this.put((ax + bx) / 2, 0, (ad + bd) / 2)[1];
       ctx.save();
       ctx.transform((rx - lx) / dw, (ry - ly) / dw, 0, (base - (ly + ry) / 2) / img.height, lx, ly);
@@ -165,13 +169,15 @@ export class Space {
     ctx.restore();
   }
   /** Draw on the floor around (X, z), foreshortened by the lens. */
-  ground(X: number, z: number, fn: (c: Ctx) => void) {
+  ground(X: number, z: number, fn: (c: Ctx) => void, up = 0) {
     if (!this.beyond(X, z, -this.lens.D * 0.6)) return;
-    const [x, y] = this.p(X, 0, z);
+    // From under it, the top of a thing cannot be seen.
+    if (up && FLOOR - up - this.lens.hy < 20) return;
+    const [x, y] = this.p(X, up, z);
     const { ctx } = this;
     const s = this.s(z, X);
     ctx.save();
-    ctx.transform(s, 0, 0, clamp(((FLOOR + this.drop - this.lens.hy) * s * s) / this.lens.D, 0.035, 0.75), x, y);
+    ctx.transform(s, 0, 0, clamp(((FLOOR - up + this.drop - this.lens.hy) * s * s) / this.lens.D, 0.035, 0.75), x, y);
     ctx.rotate(-(this.yaw / 180) * Math.PI);
     fn(ctx);
     ctx.restore();
@@ -205,7 +211,14 @@ export function paintScars(ctx: Ctx, cam: Cam, l: Lens, scars: LiveScar[], time:
     if (!sp.inFrame(q.at[0], q.at[1], 420)) return;
     const seed = Math.round(q.at[0] * 7 + q.at[1] * 13) + i * 101;
     if (q.type === 'shards') bladePieces(sp, q, age, seed, time);
-    else sp.ground(q.at[0], q.at[1], (c) => mark(c, q, age, seed, time));
+    else if (q.type === 'tongs') fallenTongs(sp, q, age);
+    else {
+      sp.ground(q.at[0], q.at[1], (c) => mark(c, q, age, seed, time), q.up);
+      // Over the lip and down the front of the stone.
+      if (q.type === 'blood' && q.up && sp.eye[1] < q.at[1] - 70) sp.plane(q.at[1] - 68, (c) => {
+        for (const [w, fill] of [[1, '#1d0206'], [0.72, '#7d0b14']] as const) [[-78, 0.55, 15], [-30, 1, 21], [16, 0.72, 17], [70, 0.36, 12]].forEach(([dx, far, r], k) => { const d = 84 * far * (1 - Math.exp(-Math.max(0, age - k * 160) / 900)); c.fillStyle = fill; c.beginPath(); c.moveTo(q.at[0] + dx - r * w * 1.7, -q.up! - 2); c.quadraticCurveTo(q.at[0] + dx - r * w * 0.5, -q.up! + d * 0.4, q.at[0] + dx - r * w * 0.55, -q.up! + d); c.arc(q.at[0] + dx, -q.up! + d, r * w * 0.62, Math.PI, 0, true); c.quadraticCurveTo(q.at[0] + dx + r * w * 0.5, -q.up! + d * 0.4, q.at[0] + dx + r * w * 1.7, -q.up! - 2); c.fill(); });
+      }, q.at[0]);
+    }
   }, view - then));
 }
 
@@ -220,7 +233,13 @@ function mark(c: Ctx, q: BattleScar, age: number, seed: number, time: number) {
     c.fillStyle = fill;
     c.fill();
   };
-  if (q.type === 'crater') {
+  if (q.type === 'blood') {
+    // It goes on spreading for as long as we look at it, and the light lies on it.
+    const wide = 0.25 + 0.75 * (1 - Math.exp(-age / 1300)); const drops = Array.from({ length: 13 }, (_, k) => { const a = k * 2.4; const d = Math.sqrt(k / 13) * size; return [Math.cos(a) * d, Math.sin(a) * d, size * (0.34 + r() * 0.2)] as const; });
+    const flung = Array.from({ length: 16 }, () => { const a = r() * TAU; const d = size * (1.25 + r() * 1.1); return [Math.cos(a) * d, Math.sin(a) * d, 4 + r() * size * 0.09] as const; });
+    for (const [k, fill, o] of [[1.14, '#1d0206', 0], [1, '#6d0710', 0], [0.6, '#960f19', -4]] as const) { c.fillStyle = fill; for (const [x, y, w] of drops) { c.beginPath(); c.arc(x * wide, y * wide + o, w * k * wide, 0, TAU); c.fill(); } if (k > 0.6) for (const [x, y, w] of flung) { c.beginPath(); c.arc(x * grow, y * grow, w * k, 0, TAU); c.fill(); } }
+    c.fillStyle = 'rgba(255,186,170,.6)'; for (const [x, y, w] of [[-0.3, -0.34, 0.4], [0.34, -0.1, 0.24]]) { c.beginPath(); c.ellipse(x * size * wide, y * size * wide, w * size * wide, w * size * 0.16 * wide, -0.12, 0, TAU); c.fill(); }
+  } else if (q.type === 'crater') {
     // Radial cracks first, then the broken plates tilting into the hole.
     c.lineJoin = 'round';
     for (let k = 0; k < 13; k++) {
@@ -278,6 +297,14 @@ function mark(c: Ctx, q: BattleScar, age: number, seed: number, time: number) {
   }
 }
 
+/** Knocked out of the air: end over end to the floor, one clatter, and there they stay. */
+function fallenTongs(sp: Space, q: BattleScar, age: number) {
+  const [fx, fy] = q.from ?? [q.at[0], 400]; const [lx, ly] = sp.p(q.at[0], 6, q.at[1]); const c = sp.ctx; const s = sp.s(q.at[1], q.at[0]);
+  const T = 560; const B = 230; const REST = 0.22; let [x, y, rot, flat] = [lx, ly, REST, clamp((FLOOR - sp.lens.hy) / 700, 0.26, 0.8)];
+  if (age < T) { const u = age / T; const g = 0.0024; const vy = (ly - fy - 0.5 * g * T * T) / T; x = fx + (lx - 50 - fx) * u; y = fy + vy * age + 0.5 * g * age * age; rot = REST + (age - T) * 0.017; flat = 1; }
+  else if (age < T + B) { const u = (age - T) / B; x = lx - 50 * (1 - u); y = ly - 4 * 34 * u * (1 - u); rot = REST + Math.sin(u * Math.PI) * 0.5; flat = 1 + (flat - 1) * u; }
+  c.save(); c.translate(x, y); c.scale(s * 0.86, s * 0.86 * flat); c.rotate(rot); tongsArt(c); c.restore();
+}
 /** A blade's pieces: thrown from the break, one bounce, then lying where they fell and cooling. */
 function bladePieces(sp: Space, q: BattleScar, age: number, seed: number, time: number) {
   const r = rng(seed);

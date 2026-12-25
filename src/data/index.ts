@@ -17,17 +17,11 @@ import { episode15 } from './arc3/episode15';
 import { episode16 } from './arc3/episode16';
 import { episode17 } from './arc3/episode17';
 import { episode18 } from './arc3/episode18';
-import { episode19 } from './arc4/episode19';
-import { episode20 } from './arc4/episode20';
-import { episode21 } from './arc4/episode21';
-import { episode22 } from './arc4/episode22';
-import { episode23 } from './arc4/episode23';
-import { episode24 } from './arc4/episode24';
-import { episode25 } from './arc4/episode25';
-import { episode26 } from './arc4/episode26';
+import { MOMENTS } from './moments';
+import { weave } from './weave';
 
 /** To release an episode: import its data file and set `episode` on its slot. */
-export const ARCS: Arc[] = [
+const RAW: Arc[] = [
   {
     id: 'arc1', number: 1, backdrop: { id: 'bantay-bato' }, ambient: ['ash', 'embers'],
     episodes: [
@@ -51,11 +45,9 @@ export const ARCS: Arc[] = [
     ],
   },
   {
-    id: 'arc3', number: 3, title: { tl: 'Ang Kuta ng Puting Kaliskis', en: 'The Fortress of the Pale Scale' }, backdrop: { id: 'spire_glacier_causeway' }, ambient: ['motes'],
+    id: 'arc3', number: 3, title: { tl: 'Ang Trono ng mga Nabasag na Hangin', en: 'The Throne of Broken Winds' }, backdrop: { id: 'spire_glacier_causeway' }, ambient: ['motes'],
     episodes: [{ number: 13, episode: episode13 }, { number: 14, episode: episode14 }, { number: 15, episode: episode15 }, { number: 16, episode: episode16 }, { number: 17, episode: episode17 }, { number: 18, episode: episode18 }],
   },
-  {
-    id: 'arc4', number: 4, title: { tl: 'Mga Ugat ng Bakunawa', en: 'Roots of the Bakunawa' }, backdrop: { id: 'blood_eclipse_armada_sky', aloft: true }, ambient: ['embers'],
-    episodes: [{ number: 19, episode: episode19 }, { number: 20, episode: episode20 }, { number: 21, episode: episode21 }, { number: 22, episode: episode22 }, { number: 23, episode: episode23 }, { number: 24, episode: episode24 }, { number: 25, episode: episode25 }, { number: 26, episode: episode26 }, { number: 27 }, { number: 28 }],
-  },
 ];
+
+export const ARCS: Arc[] = RAW.map((arc, a) => ({ ...arc, episodes: arc.episodes.map((slot, e) => { const id = `a${a + 1}e${e + 1}`; return { ...slot, episode: slot.episode && weave(id, slot.episode, MOMENTS[id]) }; }) }));

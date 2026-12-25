@@ -1,4 +1,5 @@
-import type { AmbienceId, SfxId } from '../types/episode';
+import type { AmbienceId, SfxId, ThemeId } from '../types/episode';
+import { Score } from './Score';
 
 const OPEN = 20000;
 
@@ -17,6 +18,8 @@ export class AudioEngine {
   private bed: { id: AmbienceId; gain: GainNode; stop: () => void } | null = null;
   private wanted: AmbienceId = 'silence';
   private muted = false;
+  private score: Score | null = null;
+  private music0!: GainNode;
 
   /** Must be called from a user gesture. */
   unlock() {
@@ -47,15 +50,20 @@ export class AudioEngine {
     this.wet = c.createGain();
     this.wet.gain.value = 0.32;
     this.wet.connect(rev).connect(this.master);
+    this.music0 = c.createGain();
+    this.music0.connect(this.master);
+    this.score = new Score(c, this.music0);
     this.ambience(this.wanted);
   }
+  /** Music. It carries across cuts and only changes when the theme does. */
+  music(id: ThemeId | null) { if (this.ctx && this.ctx.state !== 'closed') this.score?.play(id); }
   setMuted(m: boolean) {
     this.muted = m;
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05);
   }
   get voiceBus() { return this.ctx ? { ctx: this.ctx, out: this.master as AudioNode } : null; }
-  /** Music and ambience sink to 25% while someone speaks, then ease back. */
-  duck(on: boolean) { if (this.ctx && this.ctx.state !== 'closed') this.bgm.gain.setTargetAtTime(on ? 0.25 : 1, this.ctx.currentTime, on ? 0.09 : 0.45); }
+  /** The room sinks to a quarter while someone speaks; the score only steps back, so a scene never loses its feeling. */
+  duck(on: boolean) { if (this.ctx && this.ctx.state !== 'closed') this.bgm.gain.setTargetAtTime(on ? 0.25 : 1, this.ctx.currentTime, on ? 0.16 : 0.9); if (this.ctx && this.ctx.state !== 'closed') this.music0.gain.setTargetAtTime(on ? 0.46 : 1.15, this.ctx.currentTime, on ? 0.25 : 1.1); }
   /** Memory erosion: the whole mix, voices included, sinks underwater for `ms`, then surfaces. */
   muffle(ms: number) {
     if (!this.ctx || this.ctx.state === 'closed') return;
@@ -71,6 +79,7 @@ export class AudioEngine {
   dispose() {
     this.bed?.stop();
     this.bed = null;
+    this.score?.dispose();
     void this.ctx?.close();
     this.ctx = null;
   }
@@ -122,7 +131,7 @@ export class AudioEngine {
 
   /** Musical figures and the sounds inside an ambience bed belong to the ducked bus. */
   private under(id: SfxId, g: number) { if (!this.ctx) return; this.dest = this.bgm; this.play(id, g); this.dest = this.master; }
-  sfx(id: SfxId, g = 1) { if (id === 'kulintang' || id === 'lullaby') this.under(id, g); else this.play(id, g); }
+  sfx(id: SfxId, g = 1) { if (id === 'swell' || id === 'sting') { if (!this.muted) this.score?.accent(id, g); } else if (id === 'kulintang' || id === 'lullaby') this.under(id, g); else this.play(id, g); }
   private play(id: SfxId, g: number) {
     if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
     const r = Math.random();

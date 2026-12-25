@@ -1,0 +1,53 @@
+      ['kaelen', 'tala', 'warm', 'idle_breathe', 'Nandiyan na ako, Tala.', 'I\'m coming, Tala.', 'He turns his back on the mountain.'],
+      ['tala', 'kaelen', 'warm', 'idle_breathe', 'Masdan mo ang puso ng Kalayaan, Kaelen...', 'Behold the heart of Kalayaan, Kaelen...', 'Hushed.'],
+      ['kaelen', 'tala', 'shock', 'idle_breathe', 'Ang Lungsod sa Ibabaw ng Langit.', 'The City Above the Sky.', 'No breath left for more.'],
+    ]),
+  ],
+  // ================================================================ ARC 2
+  // ================================================================ ARC 4
+  a4e1: [
+    m('a4e19_s02_arkitekto_01', [
+      ['tala', 'dayaw', 'shock', 'idle_breathe', 'Kuya, kaninong boses \'yan? Hindi \'yan ang iniisip mo!', 'Brother, whose voice is that? Those are not your thoughts!', 'Frightened for him, not of him.'],
+      ['dayaw', 'tala', 'sad', 'idle_breathe', 'Siya lang ang nakinig sa akin, Tala. Siya lang.', 'It was the only one who listened to me, Tala. The only one.', 'For one breath he is only a lonely son.'],
+    ]),
+  ],
+  a4e2: [
+    m('a4e20_s02_tala_01', [
+      ['lakan', 'soren', 'sad', 'idle_breathe', 'Nakuha niya ang Shard ng Lupa. Isang libong taon namin iyong binantayan.', 'He has taken the Earth Shard. We guarded it for a thousand years.', 'A mountain of a man, ashamed.'],
+      ['soren', 'lakan', 'cold', 'idle_breathe', 'Isa na lang ang kulang niya. Ang Shard ng Kalikasan, sa Gubat-Diwa.', 'He lacks only one more. The Nature Shard, in Gubat-Diwa.', 'Thinking like the hunter he used to be.'],
+      ['kaelen', 'soren', 'angry', 'idle_breathe', 'Kung gayon, uunahan natin siya roon.', 'Then we get there before he does.', 'Already moving.'],
+    ]),
+  ],
+  a4e3: [
+    m('a4e21_s02_soren_01', [
+      ['amihan', 'soren', 'cold', 'idle_breathe', 'At bakit kami maniniwala sa \'yo ngayon?', 'And why should we believe you now?', 'Not cruel. She has buried too many to be kind.'],
+      ['soren', 'amihan', 'sad', 'kneel', 'Hindi ko hinihinging maniwala kayo. Inilalapag ko rito ang mga kadena ko. Hindi ko na isusuot ang mga ito.', 'I do not ask you to believe. I am laying my chains down here. I will not wear them again.', 'Head bowed. No defence at all.'],
+    ]),
+  ],
+  a4e5: [
+    m('a4e23_s01_soren_01', [
+      ['kaelen', 'soren', 'sad', 'idle_breathe', 'Kaya pala umiiyak ang Baga-Talim tuwing malapit sa Bakal-Patay.', 'So that is why Baga-Talim weeps whenever Null-Iron is near.', 'A long-carried question closing.'],
+      ['tala', 'mayari', 'sad', 'rest', 'Apat na raang taon ng kasinungalingan. Sa pangalan ng pamilya ko.', 'Four hundred years of lies. In my family\'s name.', 'Every word an effort.'],
+      ['mayari', 'tala', 'sad', 'rest', 'At sa pangalan ng sa akin. Tatapusin natin ito, Tala.', 'And in the name of mine. We will end this, Tala.', 'Steady. She has stopped being afraid.'],
+    ]),
+  ],
+  a4e6: [
+    m('end:digmaan-sa-puno', [
+      ['lira', 'kaelen', 'shock', 'rest', 'Kuya, gising na siya. Naririnig ko ang gutom niya.', 'Brother, it is awake. I can hear its hunger.', 'Whispered, her hands over her ears.'],
+      ['tala', 'kaelen', 'cold', 'idle_breathe', 'Hawak na ng Arkitekto ang mga Shard. Wala nang kandado ang kulungan.', 'The Architect holds the Shards. The prison has no lock left.', 'Saying the worst out loud so they can face it.'],
+      ['kaelen', 'tala', 'angry', 'idle_breathe', 'Kung gayon, babawiin natin ang mga ito.', 'Then we take them back.', 'Simple. Not a boast.'],
+    ]),
+  ],
+  a4e7: [
+    m('before:a4e25_s01_kaelen_01', [
+      ['lira', 'soren', 'shock', 'rest', 'Nasaan na ang Arkitekto?', 'Where is the Architect now?', 'Looking up, and up.'],
+      ['soren', 'lira', 'cold', 'idle_breathe', 'Nasa ulo ng halimaw. Kailangan nating umakyat sa gulugod nito hanggang doon.', 'On the monster\'s head. We have to climb its spine to reach him.', 'He makes it sound like a road. It is not a road.'],
+    ]),
+  ],
+  a4e8: [
+    m('a4e26_s01_tala_02', [
+      ['tala', 'mayari', 'sad', 'idle_breathe', 'Wala na sila, Mayari. Tapos na ang mga multo ng pamilya natin.', 'They are gone, Mayari. The ghosts of our families are finished.', 'Out of breath, close to tears.'],
+      ['mayari', 'tala', 'warm', 'idle_breathe', 'Hindi pa tayo tapos. Mag-isa si Kaelen sa itaas. Halika na.', 'We are not finished. Kaelen is alone up there. Come on.', 'Catching her breath, then already moving.'],
+    ]),
+  ],
+};

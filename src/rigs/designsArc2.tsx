@@ -87,8 +87,8 @@ export const mayari = (props: Set<PropId>): Design => {
             <circle r={176} fill="none" stroke="#c9f3ff" strokeWidth={2.4} strokeDasharray="4 22" opacity={0.9} />
           </g>
         )}
-        <path d="M-46,-570 Q-104,-330 -128,-6 L-40,10 L0,-14 L44,10 L128,-6 Q104,-330 46,-570Z" fill={silk.shade} stroke={INK} strokeWidth={3} />
-        <path d="M-120,-60 Q0,-20 120,-60" stroke="#8f98ea" strokeWidth={3} fill="none" strokeDasharray="2 12" strokeLinecap="round" />
+        <g data-gown=""><path d="M-46,-570 Q-104,-330 -128,-6 L-40,10 L0,-14 L44,10 L128,-6 Q104,-330 46,-570Z" fill={silk.shade} stroke={INK} strokeWidth={3} />
+        <path d="M-120,-60 Q0,-20 120,-60" stroke="#8f98ea" strokeWidth={3} fill="none" strokeDasharray="2 12" strokeLinecap="round" /></g>
       </>
     ),
     torso: (

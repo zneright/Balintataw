@@ -26,6 +26,8 @@ export interface Strand extends StrandPhysics {
 export interface Cape extends Omit<StrandPhysics, 'len'> {
   from: Bone; layer: StrandLayer; cols: { at: Pt; dir: number; len: number }[];
   fill: string; shade: string; hem?: string;
+  /** Outline colour. */
+  ink?: string;
 }
 
 /**

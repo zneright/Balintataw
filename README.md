@@ -15,13 +15,13 @@ src/types/episode.ts          the episode data schema
 src/data/index.ts             arcs and episode slots (the selector reads this)
 src/data/characters.ts        names, subtitle colours, artwork overrides
 src/data/shots.ts             reusable cameras, staging, actor()
+src/data/plan.ts              scenePlan: where everyone stands in a scene, and shots worked out from it
 src/data/moves.ts             shorthand for numbered fight moves
 src/data/combat.ts            older fight builder (duels, locks, stand-offs), eye cut-ins
 src/data/arc1/                Episodes 1 to 6
 src/data/arc2/                Episodes 7 to 12
 src/data/arc3/                Episodes 13 to 18
-src/data/arc4/                Episodes 19 to 26 (27 and 28 are open slots)
-src/data/arc*/kit.ts          each arc's costumes, colours and shared effects
+src/data/arc1,2/kit.ts        each arc's costumes, colours and shared effects
 src/data/arc*/fights/         the big fights
 src/engine/                   story clock, camera maths, scenery, effects, audio
   PrecisionMotion.ts          stances, blow timing, impact freezes, camera kick
@@ -29,13 +29,19 @@ src/engine/                   story clock, camera maths, scenery, effects, audio
   HighFantasyRenderer.ts      light thrown by spells, god rays, grading
   MagicCircleRenderer.ts      the kingdoms' mandalas
   CameraStage.ts              lenses, perspective, lasting battle damage
-  *Places.ts                  scenery: stage (Arc 1), sky, court, under (Arcs 2 and 3), dawn, myth (Arc 4), north (Episodes 13 and 14)
+  *Places.ts                  scenery: stage (Arc 1), sky, court, under (Arcs 2 and 3), dawn, myth (Karimlan and the throne), north (Episodes 13 and 14)
+  Score.ts                    original music, one theme per mood, carried across cuts
+  PaintedLight.ts             turns the drawn scenery into brush strokes (WebGL); the characters stay clean
+  footing.ts                  contact and thrown shadows under every foot
+  continuity.ts               what one shot hands to the next: joins, poses, lines, music
   VoiceEngine.ts              voice playback, reverb, loudness for lip-sync
 src/physics/                  legs, foot-lock, jumps, weapon weight, chains, rigging, beasts
 src/rigs/                     character designs, faces, poses, scars, weapons
 src/components/               player, stage, close-up inserts, controls, home
 public/audio/                 Tagalog voices; public/audio/en holds the English ones
 tools/voices.py               makes the voices
+tools/moods.py                what each line feels like
+tools/continuity.mjs          lists floating feet, swapped sides, jumps and vanishing props
 docs/                         the story briefs the episodes were built from
 ```
 
@@ -45,7 +51,7 @@ Every line is spoken in Tagalog and in English. Press V, or use the "Boses" cont
 
 Every line has a `lineId` such as `a1e1_s02_kaelen_01` (made for arc 1, episode 1, scene 2). Ids never change, so a line that has moved to another episode keeps its old number and its voice. The player looks for `voiceUrl` on the line, then `public/audio/<lineId>.mp3` (`public/audio/en/<lineId>.mp3` in English), then `.wav`. With none, the subtitle carries the line and the mouth moves softly.
 
-While a voice plays, music and ambience drop to 25%, the mouth and speech glow follow its loudness, and the shot waits until the line is finished. `acousticEnv` (`forge`, `cavern`, `open_sky`, `whisper_mind`) adds the reverb, so voice files should be dry.
+While a voice plays, music and ambience drop to a third, the mouth and speech glow follow its loudness, and the shot waits until the line is finished. `acousticEnv` (`forge`, `cavern`, `open_sky`, `whisper_mind`) adds the reverb, so voice files should be dry.
 
 ### Making voices
 
@@ -59,6 +65,7 @@ The voices come from [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache 2
 ```
 
 - Change a line's Tagalog text or `vaDirection` and run `lines`: only that line is made again.
+- A line listed in `tools/moods.py` is acted in that mood: the character first records a sample of the mood, the line follows that sample, and the take that carries the most of the feeling is kept. Furious lines are louder, tender ones softer. Lines without a mood follow the calm audition.
 - To recast a character, edit their entry in `CAST`, delete their file in `~/crown-voices/cast`, then run `cast` and `lines`.
 - A human recording saved under the same name replaces a made one.
 
@@ -109,6 +116,25 @@ const hit = strike({ at: 420, where: [858, 392], angle: -6, weight: 'final', sty
 
 `scar` on any cue leaves a `crater`, `scorch`, `frost` or `shards` on the floor until the scene ends. `kick: { angle, power }` throws the camera one way and `punch: { by, dur }` pushes it in.
 
+## Scenes that hold together
+
+`scenePlan` gives everyone one spot on the floor, once per scene. A shot then says only the lens, the direction, who it is about and how close:
+
+```ts
+const home = scenePlan({ kaelen: [980, 40], daki: [330, 200] });     // [across, away from the lens]
+home.shot('medium_two_shot', 18, ['kaelen', 'daki'], 'waist', {      // face, bust, waist, full, wide
+  kaelen: { looks: 'daki' },
+  daki: { looks: 'kaelen', keys: [{ at: 0, to: [560, 60], dur: 2100, move: 'walk' }] },
+}, { duration: 6200, join: 'dissolve', line: say(...) })
+```
+
+- `join`: `cut`, `match`, `dissolve`, `through` (something dark passes the lens) or `black`. Scenes open from black by themselves.
+- Someone seen in two shots in a row starts the second in the pose they ended the first. `carry: false` turns that off.
+- `over: 1500` on a line lets its last 1.5 seconds play over the next shot, when that shot has no line.
+- `score` on a scene or a shot picks the music; `null` is silence.
+- Feet are put on the floor automatically. Use `stands: false` for people on ledges or behind furniture.
+- Run `node tools/continuity.mjs a1e1` after changing a scene.
+
 ## Places and camera angles
 
 Each beat names its place and its lens. `staged('black_cinder_forge', [...beats])` fills in the place, and `lens` gives the angle with its framing:
@@ -136,8 +162,7 @@ Change `x` or `scale` on a key and the legs carry it: planted feet, steps, and d
 
 ## Adding an episode
 
-1. Create its data file, for example `src/data/arc4/episode27.ts`, exporting an `Episode`.
-2. Import it in `src/data/index.ts` and set `episode` on its slot. A new entry in `ARCS` becomes a new tab on the menu.
+1. Create its data file, for example `2. Import it in `src/data/index.ts` and set `episode` on its slot. A new entry in `ARCS` becomes a new tab on the menu.
 
 An episode is a list of scenes, and a scene is a list of beats (shots). One beat:
 
@@ -172,3 +197,24 @@ Artwork keeps camera, breathing, lighting and effects. It has no joints, so pose
 ## Controls
 
 Space or click: play/pause in Cinema mode, next beat in Step mode. Arrows: previous/next beat. M: sound. L: subtitle language. V: voice language. F: strike during the forging shot. Esc: back to episodes.
+
+## Bodies and phones
+
+- Arms and legs are single outlines worked out each frame from the joints (`src/rigs/anatomy.ts`); a `Limb` in a design only gives their width and colour.
+- `cross`, `heels` and `knee` in a pose fold the legs on the floor. Heavy weapons are held in both hands (`TWO_HANDED` in `src/rigs/Rig.tsx`). Hands are `rest`, `open` or `fist`, chosen by pose.
+- On a phone held upright the player turns itself sideways (`.player` in `src/index.css`). Where the browser allows it, "Watch" also goes full screen and locks to landscape (`src/screen.ts`).
+
+## How shots are linked
+
+Every shot has a `transitionIn`, a `spatialAnchor` and a `cameraMove`. State them on the beat, or leave them out and `CinematographyEngine.ts` reads them from the staging.
+
+| `transitionIn` | What happens | Also set |
+|---|---|---|
+| `continuous_pan` | The lens travels on to the new picture past a post | `panTo`: 1 right, -1 left |
+| `action_match` | A straight cut on a movement that carries on | |
+| `visual_match_cut` | The light of the old picture becomes the light of the new one | `echo`: where, and its colour |
+| `j_cut` | The next shot is heard before it is seen | `early` for sounds, `lead` on the line for a voice |
+| `l_cut` | A voice finishes over the next face | `over` on the line before |
+| `rack_focus` | Sharpness moves from one person to another, or to the `'place'` | `focus` |
+
+`node tools/continuity.mjs a1e1 --links` prints the link, anchor and camera move of every shot.

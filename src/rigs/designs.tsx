@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { CharacterId, PropId } from '../types/episode';
 import { BurnScar, EclipseBrand, Hatch, NoteInk, ScarDefs, SoulVeins, sliver } from './marks';
+import { alonzo, bagwis, bato, dalaya, gubat, kapitan, lawin, malakor, reyna } from './designsRealm';
 import { attendant, envoyEarth, envoyNature, guard } from './designsCourt';
 import { arkitekto, assassin, champion, dayaw, golem, mayari, zephyr } from './designsArc2';
 import { harpy, warden } from './designsNorth';
@@ -266,7 +267,7 @@ const tala = (props: Set<PropId>): Design => {
         <path d="M42,-372 L72,-150 L30,-168 L12,-352Z" fill={coat.shade} stroke={INK} strokeWidth={2.8} />
         <path d="M-70,-160 L-31,-178 M70,-160 L31,-178" stroke="#e0a83e" strokeWidth={5} />
         <path d="M-40,-408 Q0,-396 40,-408 L44,-374 Q0,-360 -44,-374Z" fill="#1c171c" stroke={INK} strokeWidth={2.6} />
-        <g transform="translate(0 -384)"><circle r={13} fill="#e0a83e" stroke={INK} strokeWidth={2.2} /><circle r={6} fill="#a01624" /></g>
+        <g data-face="front" transform="translate(0 -384)"><circle r={13} fill="#e0a83e" stroke={INK} strokeWidth={2.2} /><circle r={6} fill="#a01624" /></g>
       </>
     ),
     upper: [0, 1].map((k) => <g key={k}><Limb w0={16} w1={12} len={104} tone={coat} bulge={2} /><path d="M-15,60 Q0,66 14,60 M-14,68 Q0,74 13,68" stroke="#e0a83e" strokeWidth={2.4} fill="none" /></g>) as [ReactNode, ReactNode],
@@ -611,7 +612,8 @@ export const DESIGNS: Record<CharacterId, (props: Set<PropId>) => Design> = {
   kaelen, daki, lira, tala, alab, soren, vane,
   miner: miner(0), minerB: miner(1), hound, kaelenKid: kid('k'), sorenKid: kid('s'), zephyr, arkitekto, drake, drakeB: drake,
   mayari, dayaw, champion, assassin, golem, envoyEarth, envoyNature, attendant, guard,
-  harpy, warden, executioner, lakan, hiraya, amihan, reaper, siegeHound: drake, wraith: drake, fireKing, waterQueen, magiting, karimlan, bathala,
+  bato, alonzo, lawin, malakor, bagwis, reyna, gubat, kapitan, dalaya,
+  harpy, warden, executioner, lakan, hiraya, amihan, reaper, siegeHound: drake, wraith: drake, panther: drake, fireKing, waterQueen, magiting, karimlan, bathala,
 };
 
 /** Shared armour textures, mounted once by the stage. */

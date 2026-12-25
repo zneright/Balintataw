@@ -17,35 +17,23 @@ const Sun = ({ r = 100 }: { r?: number }) => (
 
 /** Lira under the floor: two hazel eyes, slats of light, a boot overhead. */
 function Floorboards() {
+  const step = (t: number) => ramp(t, 350, 380, 'inOut') + ramp(t, 1650, 380, 'inOut');
+  const xs = [-40, 210, 460, 710, 960, 1210, 1460];
   return (
-    <Frame16x9 bg="#050304">
-      <rect y={300} width={1600} height={600} fill="#0c0708" />
-      <G tf={(_, time) => `translate(${Math.sin(time * 0.05) * 1.6} -210)`}>
-        <path d="M430,1160 L430,960 C420,620 560,430 800,430 C1040,430 1180,620 1170,960Z" fill="#4d2a1c" stroke={K} strokeWidth={9} />
-        <path d="M560,1160 L560,960 C540,700 640,560 800,560 C960,560 1060,700 1040,960Z" fill="#c99573" stroke={K} strokeWidth={8} />
-        <path d="M800,560 C960,560 1060,700 1040,960 L860,960 C920,800 900,640 800,560Z" fill="#8a5c44" />
-        <path d="M548,760 C590,620 700,600 770,560 C700,650 640,690 600,860Z M1052,760 C1010,620 900,600 830,560 C900,650 960,690 1000,860Z" fill="#5e3422" stroke={K} strokeWidth={6} />
-        {[-1, 1].map((s) => (
-          <g key={s} transform={`translate(${800 + s * 104} 730)`}>
-            <ellipse rx={58} ry={44} fill="#f7efe6" stroke={K} strokeWidth={9} />
-            <G tf={(t) => `translate(${-26 + 52 * ramp(t, 900, 1500, 'inOut')} -10)`}><circle r={29} fill="#7a5a1e" stroke={K} strokeWidth={5} /><circle r={13} fill="#080405" /><circle cx={-9} cy={-11} r={9} fill="#fff" /></G>
-            <path d={`M${s * -60},-84 Q0,-110 ${s * 62},-66`} stroke="#3d2015" strokeWidth={12} fill="none" />
-          </g>
-        ))}
-        {/* Her own hand over her mouth. */}
-        <path d="M620,1160 L640,960 C650,860 700,830 760,836 C860,826 930,850 962,960 L990,1160Z" fill="#b9825f" stroke={K} strokeWidth={8} />
-        <path d="M720,842 L716,960 M786,834 L786,960 M852,838 L860,960" stroke="#6d412c" strokeWidth={6} />
+    <Frame16x9 bg="#030205">
+      <G tf={(t, time) => `translate(800 450) scale(${1.02 + t * 0.00002}) translate(${-800 + Math.sin(time * 0.0016) * 5} -450)`}>
+        {/* From where she lies: the underside of the floor, and the lamp above it. */}
+        <rect y={-60} width={1700} x={-60} height={1020} fill="#ffb560" />
+        {xs.map((x, i) => <g key={x}><path d={`M${x},-60 L${x + 226},-60 L${x + 226 + (x - 700) * 0.1},960 L${x + (x - 800) * 0.1},960Z`} fill={i % 2 ? '#2b1912' : '#331f16'} stroke={K} strokeWidth={9} /><path d={`M${x + 40},60 q30,180 -6,360 M${x + 130},120 q-24,240 16,500 M${x + 180},420 q16,200 -4,400`} stroke="#170c08" strokeWidth={6} fill="none" /></g>)}
+        <rect y={250} x={-60} width={1720} height={70} fill="#150b08" stroke={K} strokeWidth={9} /><rect y={690} x={-60} width={1720} height={76} fill="#150b08" stroke={K} strokeWidth={9} />
+        {/* Two soles come across the cracks and stop: where they stand there is no light. */}
+        {[0, 1].map((i) => <G key={i} tf={(t) => `translate(${-420 + (step(Math.max(0, t - i * 190)) * 640) + i * 60} ${330 + i * 215})`}><path d="M-130,-52 Q-150,0 -130,52 L60,60 Q250,62 262,0 Q250,-62 60,-60Z" fill="#050306" opacity={0.93} /></G>)}
       </G>
-      {/* Light falls between the boards. */}
-      {[150, 470, 790, 1110, 1430].map((x, i) => <G key={x} blend o={(_, time) => 0.3 * flicker(time, i)}><path d={`M${x - 8},280 L${x + 8},280 L${x + 90},960 L${x - 50},960Z`} fill="#ffb060" /></G>)}
-      <rect width={1600} height={300} fill="#241511" />
-      {[0, 320, 640, 960, 1280].map((x) => <g key={x}><rect x={x + 158} width={12} height={300} fill="#ffb964" opacity={0.75} /><path d={`M${x + 20},90 l100,8 M${x + 40},200 l90,-6 M${x + 190},150 l110,4`} stroke="#0e0706" strokeWidth={5} /></g>)}
-      {/* A Null-Iron boot stops directly above. */}
-      <G tf={(t) => { const a = ramp(t, 300, 420, 'inOut'); const b = ramp(t, 1500, 420, 'inOut'); return `translate(${200 + a * 330 + b * 330} ${-170 + 160 * (a < 1 ? a : b > 0 && b < 1 ? 1 - Math.sin(b * Math.PI) * 0.7 : 1)})`; }}>
-        <path d="M-110,-160 L90,-160 L100,70 Q240,90 270,170 L268,206 L-128,206 L-120,120Z" fill="#59616f" stroke={K} strokeWidth={9} />
-        <path d="M-128,206 L268,206 L270,176 L-124,176Z M-112,-40 L96,-40 M-116,40 L100,40" fill="#20242d" stroke={K} strokeWidth={6} />
-      </G>
-      <G tf={(t) => { const k = clamp((t - 700) / 900); return `translate(800 ${300 + k * 200})`; }} o={(t) => (t > 700 ? 1 - (t - 700) / 1000 : 0)}>{[-90, -30, 20, 74].map((x, i) => <circle key={x} cx={x} cy={i * 17} r={5} fill="#d6a880" />)}</G>
+      {xs.map((x, i) => <G key={x} blend o={(t, time) => 0.2 * flicker(time, i) * (Math.abs(-240 + step(t) * 640 - x) < 260 ? 0.25 : 1)}><path d={`M${x + 224},0 L${x + 236},0 L${x + 330},900 L${x + 150},900Z`} fill="#ffb060" /></G>)}
+      {/* What the boot shakes loose falls on whoever is under it. */}
+      {Array.from({ length: 16 }, (_, i) => <G key={i} tf={(t) => { const u = clamp((t - 760 - (i % 2) * 1300 - i * 26) / 1500); return `translate(${430 + (i % 2) * 520 + ((i * 67) % 260)} ${330 + u * u * 640})`; }} o={(t) => { const u = clamp((t - 760 - (i % 2) * 1300 - i * 26) / 1500); return u > 0 && u < 1 ? 1 - u : 0; }}><circle r={3 + (i % 3) * 2} fill="#e0b184" /></G>)}
+      <radialGradient id="cellar-dark"><stop offset=".45" stopColor="#030205" stopOpacity={0} /><stop offset="1" stopColor="#030205" stopOpacity={0.9} /></radialGradient>
+      <rect width={1600} height={900} fill="url(#cellar-dark)" />
     </Frame16x9>
   );
 }
@@ -194,16 +182,43 @@ function Mural({ spec }: { spec: InsertSpec }) {
 }
 
 /** Blood on the altar. The Shard wakes, and takes every light in the room. */
+/** Where the blood lands, and the way it finds down the carving to the foot of the shard. x, y, size, and when it gets there. */
+const SPILL = (() => {
+  const r = rng(41);
+  const pool = Array.from({ length: 17 }, (_, i) => { const a = i * 2.4; const d = Math.sqrt(i / 17); return [1096 + Math.cos(a) * d * 150, 736 + Math.sin(a) * d * 50, 74 - d * 26 + r() * 16, 330 + d * 1500] as const; });
+  const run = Array.from({ length: 34 }, (_, i) => { const u = i / 33; return [990 - u * 186 + Math.sin(u * 9) * 9, 722 - u * 78 + Math.sin(u * 7 + 1) * 11, 25 - u * 9 + r() * 9, 1050 + u * 1250] as const; });
+  const flung = Array.from({ length: 22 }, () => { const a = r() * 6.28; const d = 190 + r() * 210; return [1096 + Math.cos(a) * d, 736 + Math.sin(a) * d * 0.36, 4 + r() * 11, r() < 0.5 ? 330 : 1000] as const; });
+  return { pool, run, all: [...pool, ...run, ...flung] };
+})();
+const DROPS = [120, 760, 1420, 2050];
 function EclipseShard() {
+  const wet = (t: number, at: number) => ramp(t, at, 620, 'out');
   return (
     <Frame16x9 bg="#06040a">
       <G o={(t) => 1 - ramp(t, 3000, 700)}>
-        <path d="M0,900 L200,520 L1400,520 L1600,900Z" fill="#1d1728" stroke="#4a3a20" strokeWidth={8} />
-        <path d="M0,900 L200,520 L1400,520 L1410,540 L230,546Z" fill="#3a2f4a" />
-        <Draw at={250} dur={2100} stroke="#8f0f18" strokeWidth={26} d="M150,760 C330,690 430,770 560,700 C660,650 700,690 800,640" />
-        <Draw at={300} dur={2100} stroke="#e2342e" strokeWidth={8} d="M150,754 C330,684 430,764 560,694 C660,644 700,684 800,634" />
+        {/* The altar he was thrown on to: cracked where he hit it. */}
+        <path d="M-60,960 L170,520 L1430,520 L1660,960Z" fill="#241d31" stroke={K} strokeWidth={10} /><path d="M170,520 L1430,520 L1440,540 L158,540Z" fill="#54466c" />
+        <path d="M250,560 L1350,560 L1478,850 L122,850Z" fill="none" stroke="#6d5526" strokeWidth={6} />
+        <path d="M1096,736 L1240,664 L1300,600 M1096,736 L1210,812 L1262,900 M1096,736 L960,800 L880,900 M1096,736 L1120,640 L1090,560" stroke="#08060c" strokeWidth={9} fill="none" strokeLinejoin="bevel" />
+        <path d="M1002,722 C940,700 900,690 800,642" stroke="#0a070e" strokeWidth={34} fill="none" strokeLinecap="round" />
+        {([[1.13, '#1d0206', 5], [1, '#6d0710', 0], [0.66, '#960f19', -3]] as const).map(([k, fill, dy]) => SPILL.all.map(([x, y, q, at], i) => (k === 0.66 && q < 14 ? null : <G key={`${fill}${i}`} tf={(t) => `translate(${x} ${y + dy}) scale(${wet(t, at)})`}><ellipse rx={q * k} ry={q * k * 0.42} fill={fill} /></G>)))}
+        {/* It is wet: the light lies on top of it. */}
+        {[[1030, 712, 58], [1130, 742, 40], [1168, 716, 22], [930, 696, 26], [868, 668, 18]].map(([x, y, w], i) => <G key={i} o={(t, time) => ramp(t, 900 + i * 260, 500) * (0.62 + 0.2 * Math.sin(time * 0.004 + i))}><path d={`M${x - w},${y} Q${x},${y - w * 0.26} ${x + w},${y - 2} Q${x},${y - w * 0.1} ${x - w},${y}Z`} fill="#ffb9a8" /></G>)}
+        {DROPS.map((at, i) => <G key={`ring${i}`} o={(t) => (t > at + 210 ? 0.8 * (1 - ramp(t, at + 210, 520)) : 0)} tf={(t) => `translate(1096 734) scale(${0.3 + ramp(t, at + 210, 520, 'out')})`}><ellipse rx={78} ry={29} fill="none" stroke="#e8706a" strokeWidth={5} /></G>)}
+        {DROPS.map((at) => [-1, -0.4, 0.5, 1].map((v) => <G key={`${at}${v}`} o={(t) => (t > at + 210 && t < at + 560 ? 1 : 0)} tf={(t) => { const u = Math.max(0, t - at - 210) / 350; return `translate(${1096 + v * 96 * u} ${730 - 92 * u * (1 - u) * 4 * (1.2 - Math.abs(v) * 0.5)})`; }}><ellipse rx={7} ry={9} fill="#8f0d17" stroke="#1d0206" strokeWidth={3} /></G>))}
+        {DROPS.map((at, i) => <G key={`drop${i}`} o={(t) => (t > at - 420 && t < at + 212 ? 1 : 0)} tf={(t) => { const u = Math.max(0, t - at) / 210; const swell = ramp(t, at - 420, 420); return `translate(1096 ${548 + u * u * 184}) scale(${0.3 + swell * 0.7} ${(0.3 + swell * 0.7) * (1 + u * 0.7)})`; }}><path d="M0,-26 C5,-8 14,-2 14,9 A14,14 0 0 1 -14,9 C-14,-2 -5,-8 0,-26Z" fill="#8f0d17" stroke="#1d0206" strokeWidth={4} /><ellipse cx={-5} cy={8} rx={3} ry={5} fill="#ffb9a8" /></G>)}
+        {/* His arm, over the edge of nothing, and all of it coming off the end of one finger. */}
+        <G tf={(_, time) => `rotate(${Math.sin(time * 0.0016) * 0.7} 1640 120)`}>
+          <path d="M1700,20 L1420,150 C1330,196 1270,226 1222,268 L1290,372 C1360,330 1440,310 1700,270Z" fill="#b8754a" stroke={K} strokeWidth={11} strokeLinejoin="round" /><path d="M1700,200 L1440,262 C1370,284 1320,316 1284,360 L1290,372 C1360,330 1440,310 1700,270Z" fill="#7d482d" />
+          {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${1312 + i * 62},${206 - i * 31} L${1376 + i * 62},${172 - i * 31} L${1424 + i * 62},${306 - i * 15} L${1366 + i * 62},${330 - i * 15}Z`} fill={i % 2 ? '#cfc3a4' : '#b5a988'} stroke={K} strokeWidth={6} strokeLinejoin="round" />)}
+          <path d="M1240,250 C1180,270 1120,318 1094,372 C1082,410 1080,440 1084,470 L1092,534 Q1102,552 1112,534 L1122,462 L1136,430 L1130,500 Q1142,520 1154,500 L1172,424 L1180,486 Q1192,502 1204,484 L1216,414 L1236,450 Q1252,460 1258,440 L1262,396 L1296,366Z" fill="#c4804f" stroke={K} strokeWidth={11} strokeLinejoin="round" />
+          <path d="M1122,462 L1136,430 M1172,424 L1176,398 M1216,414 L1220,390" stroke={K} strokeWidth={6} strokeLinecap="round" fill="none" />
+          <path d="M1398,196 L1352,300 C1300,322 1250,334 1206,340 C1160,360 1128,400 1116,446 L1110,520 Q1102,548 1094,522 L1092,456 C1096,400 1130,340 1186,314 C1240,296 1290,286 1318,262Z" fill="#7d0912" stroke="#1d0206" strokeWidth={5} strokeLinejoin="round" /><path d="M1310,284 C1260,304 1220,316 1190,328 C1146,350 1116,396 1104,452" stroke="#ff9c8c" strokeWidth={5} strokeLinecap="round" fill="none" opacity={0.75} />
+        </G>
       </G>
-      <Draw at={2200} dur={900} stroke="#ffcf5a" strokeWidth={9} d="M800,640 L800,560 L700,600 L560,560 M800,560 L920,604 L1060,560 M560,560 L420,620 M1060,560 L1200,620" />
+      <Draw at={2300} dur={900} stroke="#ffcf5a" strokeWidth={9} d="M800,640 L800,560 L700,600 L560,560 M800,560 L920,604 L1060,560 M560,560 L420,620 M1060,560 L1200,620" />
+      {/* The gold comes back up the way the blood came down. */}
+      <Draw at={2300} dur={500} stroke="#ffcf5a" strokeWidth={7} d="M800,642 C900,690 940,700 1002,722" />
       <G o={(t) => ramp(t, 2600, 1300)} blend><circle cx={800} cy={380} r={760} fill="url(#i-gold)" /></G>
       <G tf={(t, time) => `translate(800 ${470 - ramp(t, 2300, 1700, 'inOut') * 110 + Math.sin(time * 0.003) * 6})`}>
         <G o={(t) => ramp(t, 2900, 500)} tf={(t) => `rotate(${t * 0.012})`}>{Array.from({ length: 24 }, (_, i) => <path key={i} transform={`rotate(${i * 15})`} d={ray(196, i % 2 ? 250 : 330, 9)} fill="#ffcf5a" />)}<circle r={186} fill="none" stroke="#ffcf5a" strokeWidth={9} /></G>

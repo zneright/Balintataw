@@ -73,6 +73,7 @@ export function BeastRig({ member, light }: { member: CastMember; light: Lightin
     const ground: Mat = chain(translate(ox + shiver, oy - s.air * near), rotate(s.tilt), [size * face, 0, 0, size * squashOf(f.beat.cameraAngle), 0, 0]);
     const body = chain(ground, rotate(-j.roll, 0, -(j.hip + j.sh) / 2));
     el.style.opacity = String(s.opacity);
+    el.style.zIndex = String(-Math.round(3000 + (member.z ?? 0)));
     const set = (k: string, a: string, v: string) => n.current[k]?.setAttribute(a, v);
     set('root', 'transform', svg(chain(cam, body)));
     set('shade', 'transform', svg(chain(cam, translate(ox, oy), rotate(s.tilt), [size * 3.1 * (1 - Math.min(0.5, s.air / 600)), 0, 0, size * 1.5, 0, 0])));
@@ -149,7 +150,7 @@ export function BeastRig({ member, light }: { member: CastMember; light: Lightin
     pub('feet', ground, 0, 0);
   });
 
-  dress.current = (spell) => rimFilter(light, member.silhouette, spell) + (member.blur ? ` blur(${member.blur}px)` : '');
+  dress.current = (spell) => rimFilter(light, member.silhouette, spell);
   const leg = (i: number, far: boolean) => (
     <g key={i}>
       <path ref={bind(`leg${i}`)} fill={far ? hide.shade : hide.base} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />

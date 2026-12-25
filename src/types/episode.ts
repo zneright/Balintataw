@@ -16,8 +16,10 @@ export type CharacterId =
   | 'mayari' | 'dayaw' | 'champion' | 'assassin' | 'golem'
   // The court of Alapaap.
   | 'envoyEarth' | 'envoyNature' | 'attendant' | 'guard'
+  // The crowns and their servants: the Earth's heir, the High Chancellor, the old chieftain and the usurpers of the Wind, the Queen of the Sea, the false druid, a free captain.
+  | 'bato' | 'alonzo' | 'lawin' | 'malakor' | 'bagwis' | 'reyna' | 'gubat' | 'kapitan' | 'dalaya'
   // Arcs 3 and 4.
-  | 'harpy' | 'warden' | 'executioner' | 'lakan' | 'hiraya' | 'amihan' | 'reaper' | 'siegeHound' | 'wraith' | 'fireKing' | 'waterQueen' | 'magiting' | 'karimlan' | 'bathala';
+  | 'harpy' | 'warden' | 'executioner' | 'lakan' | 'hiraya' | 'amihan' | 'reaper' | 'siegeHound' | 'wraith' | 'panther' | 'fireKing' | 'waterQueen' | 'magiting' | 'karimlan' | 'bathala';
 /** Everyone who can be given a line, including voices that never appear on stage. */
 export type SpeakerId = CharacterId | 'ina' | 'haligi';
 
@@ -26,9 +28,13 @@ export type Expression =
 
 export type PoseId =
   | 'idle' | 'guard' | 'crossed' | 'hammerUp' | 'hammerDown' | 'strikeAcross' | 'slashUp' | 'slashUpL' | 'slashAcross'
-  | 'point' | 'offer' | 'cough' | 'jeer' | 'laugh' | 'recoil' | 'fallen' | 'command' | 'stomp' | 'kick'
+  | 'point' | 'offer' | 'cough' | 'clutch' | 'jeer' | 'laugh' | 'recoil' | 'fallen' | 'command' | 'stomp' | 'kick'
+  // `bestow`: both arms held out, palms forward, giving power to somebody.
+  | 'bestow' | 'bestowKneel'
   | 'reach' | 'reachUp' | 'channel' | 'tray' | 'loom' | 'step'
-  | 'kneel' | 'fall' | 'crouch' | 'lounge' | 'slamUp' | 'slamDown' | 'sing' | 'lunge' | 'rest'
+  // At table: hands resting on it, round a cup, drinking, breaking bread. `akimbo`: fists on the hips.
+  | 'sitTable' | 'sitCup' | 'sitDrink' | 'sitBreak' | 'heelsTable' | 'heelsCup' | 'heelsEat' | 'akimbo' | 'bow_down' | 'reachLow' | 'throwUp' | 'throwOut'
+  | 'kneel' | 'touch' | 'sit' | 'sitOffer' | 'sitCough' | 'heels' | 'heelsOffer' | 'fall' | 'crouch' | 'lounge' | 'slamUp' | 'slamDown' | 'sing' | 'lunge' | 'rest'
   // Combat. The letter is the way the body faces: parryR guards against someone on the right.
   | 'parryL' | 'parryR' | 'thrustL' | 'thrustR' | 'sweepL' | 'sweepR' | 'punchL' | 'punchR' | 'evadeL' | 'evadeR' | 'recoilL' | 'crossB' | 'slide' | 'grab'
   | 'draw' | 'loose' | 'aimDown' | 'throne' | 'swing' | 'dive'
@@ -41,8 +47,8 @@ export type PoseId =
 export type BeastPoseId = 'stand' | 'stalk' | 'listen' | 'haunch_coil' | 'pounce' | 'bite_snap' | 'gape' | 'claw_slam' | 'wall_crawl' | 'rear_up' | 'reel' | 'slain';
 
 export type PropId =
-  | 'hammer' | 'warHammer' | 'warHammerB' | 'baga' | 'bagaBack' | 'saber' | 'hilt' | 'chakram' | 'halberd' | 'flame' | 'tray' | 'pouch' | 'hood' | 'chains'
-  | 'rag' | 'chakramA' | 'bagaEclipse' | 'solarHammer' | 'solarHammerB' | 'halberdB' | 'net' | 'cuffs' | 'impaled' | 'ribbon' | 'lightAxe' | 'lightAxeB' | 'halberdStump'
+  | 'hammer' | 'warHammer' | 'warHammerB' | 'baga' | 'bagaBack' | 'saber' | 'hilt' | 'chakram' | 'halberd' | 'flame' | 'torch' | 'tray' | 'pouch' | 'hood' | 'chains'
+  | 'tongs' | 'cup' | 'bread' | 'breadB' | 'rag' | 'chakramA' | 'bagaEclipse' | 'solarHammer' | 'solarHammerB' | 'halberdB' | 'net' | 'cuffs' | 'impaled' | 'ribbon' | 'lightAxe' | 'lightAxeB' | 'halberdStump'
   // Costume and body states.
   /** `wristRibbon`: Lira's green ribbon on Kaelen's wrist. `uncloaked`: Tala without her cloak, as the Princess. `link`: a snapped chain link. */
   | 'wristRibbon' | 'uncloaked' | 'link'
@@ -65,7 +71,7 @@ export type BackdropId =
   | 'bantay-bato' | 'forge' | 'forge-door' | 'plaza' | 'burning-village' | 'void'
   | 'tunnel' | 'chasm' | 'shrine' | 'river' | 'ridge' | 'skyport' | 'undercloud' | 'alapaap'
   // Built in perspective: these answer to `cameraAngle`.
-  | 'bantay_bato_cliff' | 'black_cinder_forge' | 'bantay_bato_plaza_storm'
+  | 'bantay_bato_cliff' | 'black_cinder_forge' | 'forge_kusina' | 'bantay_bato_plaza_storm'
   | 'basalt_quartz_mines' | 'chrono_seal_abyss' | 'eclipse_shrine_hall' | 'eclipse_altar_sanctum'
   | 'collapsing_shrine_inferno' | 'underground_river_waterfall' | 'bantay_bato_ridge_cairn' | 'coral_bridge_and_pasig_ulap' | 'alapaap_golden_clouds' | 'architect_under_roots_tease'
   // Arc 2.
@@ -87,7 +93,7 @@ export type CameraAngle =
   | 'macro_footwork' | 'whip_pan_dash' | 'clash_lock_closeup' | 'z_depth_rush' | 'manga_eye_cutin' | 'dutch_combat';
 
 export type InsertId =
-  | 'forging' | 'quench' | 'ash-blood' | 'signet-ring' | 'eyes' | 'thermal-flaw' | 'duet' | 'blade-hum' | 'chains'
+  | 'salabat' | 'forging' | 'quench' | 'ash-blood' | 'signet-ring' | 'eyes' | 'thermal-flaw' | 'duet' | 'blade-hum' | 'chains'
   | 'floorboards' | 'crate-stamps' | 'brand' | 'time-seal' | 'rune-steps' | 'mural' | 'eclipse-shard' | 'memory'
   | 'blast-shaft' | 'ribbon' | 'ring-palm' | 'blade-oath'
   | 'eye-cutin' | 'standoff' | 'footwork' | 'tongs' | 'xcleave' | 'chain-crack' | 'drake-maw' | 'soul-cradle'
@@ -103,9 +109,11 @@ export type AmbienceId = 'cliff' | 'forge' | 'storm' | 'plaza' | 'dread' | 'memo
   | 'arena' | 'cistern' | 'engine' | 'brig' | 'rainstorm';
 
 /** The space a voice is heard in. Picks the reverb laid over the actor's dry recording. */
-export type AcousticEnv = 'forge' | 'cavern' | 'open_sky' | 'whisper_mind';
+export type AcousticEnv = 'forge' | 'cavern' | 'open_sky' | 'storm_plaza' | 'whisper_mind';
 
 export type SfxId =
+  /** The orchestra by itself: a climb, and what it climbs to. */
+  | 'swell' | 'sting'
   | 'anvil' | 'bigHit' | 'whoosh' | 'quench' | 'frost' | 'cough' | 'door' | 'ignite' | 'shatter' | 'rumble'
   | 'bell' | 'flare' | 'hum' | 'chain' | 'step' | 'coins' | 'heartbeat' | 'gong' | 'kulintang' | 'beam' | 'glint' | 'crackle'
   | 'drip' | 'roar' | 'toll' | 'choir' | 'lullaby' | 'freeze' | 'splash' | 'glass'
@@ -130,7 +138,11 @@ export type VfxId =
   // High fantasy: a turning spell-circle, a ray of bent light, a sun made by hand, and what a forest lets fall.
   | 'mandala' | 'beam' | 'sun' | 'petals'
   // Blizzard-Split: snow within 220 px stops for 90 ms, then goes the way the blade went. And Soren's gauntlet, thrown from `at` to `to`.
-  | 'snowsplit' | 'gauntlet';
+  | 'snowsplit' | 'gauntlet'
+  // The Smithy Duel: Apoy-Ulupong, the Burning Crown, fire drunk by a wrapped sword, and the blue spark that comes of it.
+  | 'serpent' | 'colossus' | 'siphon' | 'bluevein' | 'thrown'
+  // Power given: a stream out of each palm of `to` ("tala.hand"), gathering at `at`.
+  | 'bestow';
 /** What a weapon leaves behind it in the air. */
 export type TrailStyle = 'steel' | 'fire' | 'crimson' | 'frost' | 'chain' | 'solar' | 'plasma' | 'soul' | 'eclipse';
 /** Named strengths of camera kick. */
@@ -141,12 +153,16 @@ export type Grade = 'none' | 'sepia' | 'cold' | 'crimson' | 'dim' | 'gold';
 export type FlashKind = 'invert' | 'white' | 'ember';
 
 /** Where an effect happens: a world point, or a live point on a cast member ("alab.tip", "daki.head"). */
-export type At = [x: number, y: number] | `${string}.${'head' | 'hand' | 'handB' | 'tip' | 'tipB' | 'chest' | 'feet'}`;
+export type At = [x: number, y: number, z?: number] | `${string}.${'head' | 'hand' | 'handB' | 'tip' | 'tipB' | 'chest' | 'feet'}`;
 
 export interface CameraShot { x?: number; y?: number; zoom?: number; rot?: number }
 export interface CameraMove {
+  /** Framed to the inch: the fight tempo neither follows the bodies nor pulls back to fit them. */
+  locked?: true;
   /** Circle the actors, in degrees, over the whole beat: [where it starts, where it ends]. Positive swings the lens to look right. */
   sweep?: [from: number, to: number];
+  /** What the circling lens turns around and keeps where it was in the frame: a spot on the floor, or somebody, who is then followed wherever they go. Without it, the middle of the stage. */
+  round?: [x: number, z: number] | CharacterId;
   from: CameraShot;
   to?: CameraShot;
   /** Duration of the move; defaults to the whole beat. */
@@ -158,6 +174,8 @@ export interface CameraMove {
 /** Anything about a performer that can be keyframed inside a beat. */
 export interface Performance {
   x?: number; y?: number; scale?: number; opacity?: number;
+  /** Floor distance beyond the actors' plane, away from the lens (negative = nearer). Size and feet follow from it, so `y` and `scale` stay at 850 and 1. */
+  z?: number;
   pose?: PoseId;
   /** Four-legged performers only. */
   beast?: BeastPoseId;
@@ -166,7 +184,11 @@ export interface Performance {
   expression?: Expression;
   /** -1 looks screen-left, +1 screen-right. Rigs are never mirrored, so scars and streaks stay on the correct side. */
   turn?: number;
+  /** Their back is to the lens: `turn` then says which way they are going from us. */
+  away?: boolean;
   look?: number;
+  /** A hand goes to this point of somebody and stays on it, whatever they do: `kaelen.face`, `daki.shoulder`, `kaelen.forearm`. Until the next pose. */
+  reach?: `${CharacterId}.${'face' | 'shoulder' | 'forearm' | 'handB'}`;
   /** Lungs giving out, 0..1: the spine folds, the arms lose what they hold and the knees go. */
   falter?: number;
   /** How far a grafted beast-arm has grown, 0..1.4. It drags the whole body over to its side. Default 1. */
@@ -180,6 +202,8 @@ export interface PerformanceKey extends Performance {
   leap?: number;
   /** A gale under the soles in mid-leap: when (0..1 of the key) and how high the second jump goes, px. See `galeLeap`. */
   boost?: { at: number; up: number };
+  /** Weapon hand: puts the weapon exactly here. `at` is a point on the stage, `deg` the way the weapon points from the hand (0 right, -90 up), `on` how far along it that point lies. The arm is solved from it, so two weapons can really meet. */
+  aim?: { at: [x: number, y: number, z?: number]; deg: number; on?: number };
   /** Exact joint angles instead of a named pose. See PrecisionMotion. */
   joints?: JointPose;
   /** This key is the strike itself: hips first, blade last. Named attack poses know it already. */
@@ -199,13 +223,25 @@ export interface CastMember extends Performance {
   /** Glowing eyes, any CSS colour. */
   eyeGlow?: string;
   silhouette?: boolean;
-  /** Out-of-focus foreground performer, px. */
+  /** Sides of a doorway they pass: once they are beyond one, the wall outside it hides them. x and z as for the performer. */
+  jambs?: { x: number; z: number; side: -1 | 1 }[];
+  /** The near lip of a hole they are climbing into: below it the floor hides them. */
+  pit?: { x: number; z: number };
+  /** How far they are from the light, 0..1: somebody hiding. */
+  shade?: number;
+  /** Their own edge light, so two bodies are told apart at a glance. */
+  rim?: string;
+  /** Close to the lens, outside the place the floor shadow reaches. People are never drawn out of focus. */
   blur?: number;
   /** Parallax depth: 1 = main plane, lower = further away. */
   depth?: number;
   /** Final artwork for this shot. Overrides the character-level imageUrl. */
   imageUrl?: string;
   keys?: PerformanceKey[];
+  /** `scale` is how big they are, not how far away: a child, or a giant, with their feet on the same floor as everybody. */
+  small?: boolean;
+  /** False for anyone whose height is set by hand: on a ledge, a stair, a throne, in the air. Everyone else is put down on the floor their size belongs to. */
+  stands?: false;
 }
 
 /** Whose magic it is; every colour of a spell-circle follows from it. */
@@ -226,6 +262,12 @@ export interface VfxCue {
   /** Direction in degrees, 0 = right, -90 = up. */
   angle?: number;
   style?: TrailStyle;
+  /** Serpent: the way it flies, points on the stage. */
+  way?: [x: number, y: number, z: number][];
+  /** Painted powers: how much of this one was already over when the shot began, ms. */
+  since?: number;
+  /** Drawn behind the bodies. */
+  behind?: boolean;
   /** Where a whip lands. */
   to?: At;
   /** Whip: coil the end round this performer's blade and keep it there. */
@@ -246,7 +288,7 @@ export interface VfxCue {
 }
 
 /** `at` is on the floor: x across the stage, z away from the lens (0 = the actors' line). `from` is where shards fly from. */
-export interface BattleScar { type: 'crater' | 'scorch' | 'frost' | 'shards' | 'slice'; at: [x: number, z: number]; size?: number; from?: [x: number, y: number]; count?: number }
+export interface BattleScar { /** `tongs`: the smith's own, knocked out of the air, lying where they fell. */ type: 'crater' | 'scorch' | 'frost' | 'shards' | 'slice' | 'tongs' | 'blood'; /** Lying on something raised: how high its top is. */ up?: number; at: [x: number, z: number]; size?: number; from?: [x: number, y: number]; count?: number }
 
 export interface Cue {
   at: number;
@@ -293,6 +335,10 @@ export interface Line extends Bilingual {
   as?: Bilingual;
   style?: 'dialogue' | 'narration' | 'thought' | 'sound';
   at?: number;
+  /** The picture may cut away while this many ms are still to be said: the line finishes over the next shot, which has none of its own. */
+  over?: number;
+  /** J-cut: the voice begins this many ms before the picture cuts to its shot. Only when the shot before has fallen silent. */
+  lead?: number;
 }
 
 export interface Lighting {
@@ -301,14 +347,31 @@ export interface Lighting {
   activeLightColor?: string; lightAngleDeg?: number;
 }
 
+/** A thing the scene needs, standing on the floor plan at [X, Z]. `lit`: how strongly it glows, or how much of it is awake. */
+export interface Furniture { kind: 'obelisk' | 'hammock' | 'ringDoor' | 'guardians' | 'tablet' | 'mapTable' | 'cage' | 'ballista' | 'campfire' | 'bed' | 'grave' | 'sapling' | 'capsule' | 'hatch' | 'manta' | 'corvette' | 'garuda'; at: [X: number, Z: number]; size?: number; lit?: number; color?: string; openAt?: number; /** `hatch`: when the boards go back over it. */ shutAt?: number; flip?: true; /** Off the ground: this high. `fly`: where it is going, and how high, over this long. */ up?: number; fly?: { to: [X: number, Z: number, up: number]; at?: number; dur: number } }
+
 export interface BackdropSpec {
   id: BackdropId;
   /** Final artwork. Replaces the procedural painting; particles and lighting still apply. */
   imageUrl?: string;
   night?: boolean;
+  /** The vaults under Alapaap: lamplit marble where the northern catacombs are ice. */
+  marble?: boolean;
   anvil?: boolean;
+  /** The anvil as a thing in the room, on the floor at [X, Z], whichever way the lens looks. */
+  anvilAt?: [X: number, Z: number];
+  /** Forge: how far the sun has gone outside the high arches, 0..1. */
+  dusk?: number;
+  /** Forge: the actors' floor lies this far down the hall, towards its empty end. */
+  down?: number;
+  /** The smith's tongs are lying on that anvil. */
+  tongs?: boolean;
+  /** The kitchen table: whose cups are standing on it, and how many buns are left. */
+  meal?: { cups?: CharacterId[]; bread?: number; kettle?: boolean };
   /** Time at which the doors fly open. Negative = already open, omitted = shut. */
   doorsOpenAt?: number;
+  /** What has been put in the room for this scene. */
+  things?: Furniture[];
   /** View through the forge's wooden shutters. */
   shutters?: boolean;
   soldiers?: boolean;
@@ -332,6 +395,8 @@ export interface BackdropSpec {
   approach?: [from: number, to: number];
   /** Shrine: rune light, 0..1. */
   runes?: number;
+  /** Sanctum: the Veritas Shard is in Kaelen now. Its altar stands empty and dark. */
+  taken?: boolean;
   /** Shrine: a hole blown in the vault. */
   breach?: boolean;
   /** Shrine: a Sovereign's statue falls across the hall at this time. Negative = already down. */
@@ -347,6 +412,8 @@ export interface BackdropSpec {
   slabAt?: number;
   /** Mines: Tala's scaffold on the actors' line; its deck is at y = 330. */
   scaffold?: boolean;
+  /** Mine: the overturned ore cart is between us and whoever is behind it. */
+  cover?: boolean;
   /** Mines: the floor gives way at this time. Negative = gone. */
   collapseAt?: number;
   /** Shrine: the runes answer Kaelen's boots and nobody else's. */
@@ -382,6 +449,10 @@ export interface BackdropSpec {
   crackAt?: number;
   /** Colosseum: how broken the floor already is. 1: hairlines. 2: wide cracks with light in them. 3: the slabs fall away from `crackAt`. */
   fracture?: 1 | 2 | 3;
+  /** Colosseum: the last day of Alapaap. Nobody in the stands, some of the stands gone, and a black sun. */
+  empty?: boolean;
+  /** ...and the morning after it: the same ruin under a clean sky. */
+  cleared?: boolean;
   /** Cistern: which year the Tide-Mirror shows. */
   vision?: 'six' | 'pact' | 'fall' | 'marrow';
   /** Storm docks: the flagship is alongside; its ramp comes down at this time (negative = down). */
@@ -405,6 +476,8 @@ export interface BackdropSpec {
   valley?: boolean;
   /** Ridge: how many stones the cairn has, and whether his hammer stands in it. */
   cairn?: number;
+  /** Ridge: after the war. No ships, and the mountain is green. */
+  peace?: boolean;
   hammer?: boolean;
   /** Loom: the wheels race, or lie in pieces. */
   overload?: boolean;
@@ -482,13 +555,49 @@ export interface InsertSpec {
 
 export interface TitleCard extends Bilingual { kicker?: Bilingual; baybayin?: string }
 
+/**
+ * How a shot is joined to the one before it. `cut`: straight. `match`: straight, on an action that carries on.
+ * `echo`: the light of the old picture becomes the light of the new one.
+ * `dissolve`: the old picture melts away. `black`: out, a breath, and in again.
+ */
+export type Join = 'cut' | 'match' | 'echo' | 'dissolve' | 'black';
+/** The link from the shot before, in the language of film. See CinematographyEngine. */
+export type TransitionIn = 'cut' | 'action_match' | 'visual_match_cut' | 'j_cut' | 'l_cut' | 'rack_focus' | 'dissolve' | 'black';
+export type CameraMoveId = 'slow_dolly_in' | 'dolly_out_reveal' | 'crane_up' | 'crane_down' | 'orbit' | 'tracking_pan' | 'handheld_tension' | 'whip_pan' | 'static_ma_pause';
+/** The music: whose hearth, whose shadow, whose kingdom. */
+export type ThemeId = 'reading' | 'rise' | 'ash' | 'hearth' | 'cinder' | 'pale' | 'dread' | 'battle' | 'farewell' | 'sky' | 'water' | 'earth' | 'forest' | 'eclipse';
+
 export interface Beat {
+  /** Omitted: `cut` inside a scene, `black` where a new one opens. */
+  join?: Join;
+  /** How this shot is linked to the last one, what carries the eye across, and how the lens moves. Read from the staging when left out. */
+  transitionIn?: TransitionIn;
+  spatialAnchor?: string;
+  cameraMove?: CameraMoveId;
+  /** Echo: the light both pictures share: where it is in the frame, 0..1, and its colour. */
+  echo?: { at: [x: number, y: number]; color: string };
+  /** J-cut: sounds of this shot that are heard before it is seen, `ms` ahead of the cut. */
+  early?: { sfx: SfxId | SfxId[]; ms: number; gain?: number };
+  /** Rack focus: who is sharp first, and who afterwards. 'place' is the scenery. */
+  focus?: { from: CharacterId | 'place' | CharacterId[]; to: CharacterId | 'place' | CharacterId[]; at: number; dur?: number; power?: number };
+  /** False: nobody carries the pose of the shot before into this one. */
+  carry?: false;
+  /** Music from here on, until another beat or scene changes it. null: silence. */
+  score?: ThemeId | null;
   /** God rays for this shot; null puts out the ones the place has by itself. */
   rays?: RaySpec | null;
   /** Omit to derive it from the length of the subtitle. */
   duration?: number;
+  /** Staged from a floor plan, which has already put in everyone the lens can see. */
+  planned?: true;
+  /** The lens may not be sent round this shot. */
+  steady?: boolean;
   /** Fight tempo: runs straight on to the next beat, in Step mode too. A voiced line still finishes first. */
   combat?: boolean;
+  /** How bright the room stays behind a fight, 0..1. */
+  room?: number;
+  /** How much of the colour has gone out of everything but the magic, 0..1. */
+  drain?: number;
   /** Number of this move in its fight: M01, M02... */
   move?: string;
   /** The place and the lens for this shot. `locationId` overrides the scene's backdrop. */
@@ -532,6 +641,8 @@ export interface Scene {
   light?: Lighting;
   rays?: RaySpec;
   grade?: Grade;
+  /** Music for the scene. Omitted: chosen from the place and the mood. */
+  score?: ThemeId | null;
   beats: Beat[];
 }
 

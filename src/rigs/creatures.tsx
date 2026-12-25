@@ -8,6 +8,7 @@ export const HIDES: Partial<Record<CharacterId, Hide>> = {
   drake: { base: '#7b6f69', shade: '#463d3b', glow: '#8fe6ff' },
   drakeB: { base: '#6d6470', shade: '#3f3946', glow: '#ff8a4a' },
   siegeHound: { base: '#4a3634', shade: '#231719', glow: '#ff8a34', kind: 'hound' },
+  panther: { base: '#4a5a34', shade: '#20301c', glow: '#8aff9a', kind: 'hound' },
   wraith: { base: '#35283a', shade: '#180f1c', glow: '#ff6a2a', kind: 'wraith' },
 };
 

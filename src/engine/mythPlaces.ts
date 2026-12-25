@@ -123,21 +123,21 @@ function causeway(collapse: boolean) {
 }
 
 /* ------------------------------------------------ the campfire --- */
-const pineArt = (i: number) => bitmap(`npine${i % 3}`, 300, 700, (c) => { c.fillStyle = '#1a1216'; c.fillRect(138, 560, 24, 140); for (let k = 0; k < 6; k++) { const y = 80 + k * 96; const w = 46 + k * 20; poly(c, [[150, y - 80], [150 - w, y + 54], [150 - w * 0.4, y + 36], [150, y + 62], [150 + w * 0.4, y + 36], [150 + w, y + 54]], k % 2 ? '#1c3040' : '#223a4a'); poly(c, [[150, y - 80], [150 - w, y + 54], [150 - w * 0.5, y + 30], [150 - w * 0.2, y - 10]], '#dbe8f6'); } });
+const pineArt = (i: number, green = false) => bitmap(`${green ? 'gpine' : 'npine'}${i % 3}`, 300, 700, (c) => { c.fillStyle = '#1a1216'; c.fillRect(138, 560, 24, 140); for (let k = 0; k < 6; k++) { const y = 80 + k * 96; const w = 46 + k * 20; poly(c, [[150, y - 80], [150 - w, y + 54], [150 - w * 0.4, y + 36], [150, y + 62], [150 + w * 0.4, y + 36], [150 + w, y + 54]], k % 2 ? (green ? '#1d3b30' : '#1c3040') : green ? '#25493a' : '#223a4a'); poly(c, [[150, y - 80], [150 - w, y + 54], [150 - w * 0.5, y + 30], [150 - w * 0.2, y - 10]], green ? '#3f7050' : '#dbe8f6'); } });
 function campfire(s: Shot) {
-  const { ctx, cam, time: t } = s; const fl = 0.85 + 0.1 * Math.sin(t * 0.013) + 0.06 * Math.sin(t * 0.031);
+  const { ctx, cam, time: t } = s; const green = !!s.spec.peace; const fl = 0.85 + 0.1 * Math.sin(t * 0.013) + 0.06 * Math.sin(t * 0.031);
   onStage(ctx, cam, lensOf(s), (sp) => {
     wipe(ctx, vgrad(ctx, -500, 900, [[0, '#050a22'], [0.55, '#1b2a58'], [0.85, '#54558a'], [1, '#d08a72']]));
     lit(ctx, () => { for (let i = 0; i < 130; i++) glow(ctx, -200 + wrap(i * 173.3 - sp.yaw * 9, 2000), -160 + wrap(i * 91.7, 640), 3 + (i % 6) * 2, i % 5 ? '226,236,255' : '255,226,180', 0.5 + 0.4 * Math.sin(t * 0.0016 + i)); });
-    panorama(sp, 'camp-far', (c) => { range(c, 41, 730, 360, '#2b3866', '#a9bce4'); range(c, 47, 790, 230, '#1c2548', '#7d92c4'); });
-    const things: Thing[] = ringOf(26, 900, 330, 0.1, (i, x, z) => () => sp.plane(z, (c) => c.drawImage(pineArt(i), x - 230, -980 - (i % 4) * 90, 460, 1080 + (i % 4) * 90), x), 260);
-    if (sp.edgeOn) { ctx.fillStyle = '#8fa4cc'; ctx.fillRect(-1400, 846, 4400, 700); } else { sp.face([[-2600, 0, -600], [4200, 0, -600], [4200, 0, 2200], [-2600, 0, 2200]], '#5a6da0'); for (let i = 0; i < 16; i++) { const x = -500 + ((i * 419) % 2600); const z = -300 + ((i * 227) % 1500); sp.ground(x, z, (c) => { c.fillStyle = i % 2 ? '#7d92c4' : '#475a8c'; c.beginPath(); c.ellipse(0, 0, 330, 210, i, 0, TAU); c.fill(); }); } lit(ctx, () => spot(sp, 800, 0, 260, 1150, '255,150,60', 0.75 * fl, 0.32)); }
+    panorama(sp, green ? 'camp-green' : 'camp-far', (c) => { range(c, 41, 730, 360, '#2b3866', green ? '#46588a' : '#a9bce4'); range(c, 47, 790, 230, '#1c2548', green ? '#2f4458' : '#7d92c4'); });
+    const things: Thing[] = ringOf(26, 900, 330, 0.1, (i, x, z) => () => sp.plane(z, (c) => c.drawImage(pineArt(i, green), x - 230, -980 - (i % 4) * 90, 460, 1080 + (i % 4) * 90), x), 260);
+    if (sp.edgeOn) { ctx.fillStyle = green ? '#2f4a38' : '#8fa4cc'; ctx.fillRect(-1400, 846, 4400, 700); } else { sp.face([[-2600, 0, -600], [4200, 0, -600], [4200, 0, 2200], [-2600, 0, 2200]], green ? '#2c4636' : '#5a6da0'); for (let i = 0; i < 16; i++) { const x = -500 + ((i * 419) % 2600); const z = -300 + ((i * 227) % 1500); sp.ground(x, z, (c) => { c.fillStyle = green ? (i % 2 ? '#3a5a40' : '#243c30') : i % 2 ? '#7d92c4' : '#475a8c'; c.beginPath(); c.ellipse(0, 0, 330, 210, i, 0, TAU); c.fill(); }); } lit(ctx, () => spot(sp, 800, 0, 260, 1150, '255,150,60', 0.75 * fl, 0.32)); }
     things.push({ x: 800, z: 260, near: 40, draw: () => sp.plane(260, (c) => {
       for (const [x, r] of [[-70, 0.5], [70, -0.5], [0, 0.08], [-34, -0.24]]) { c.save(); c.translate(800 + x * 0.6, -16); c.rotate(r); c.fillStyle = INK; c.fillRect(-92, -17, 184, 34); c.fillStyle = '#5a3826'; c.fillRect(-88, -13, 176, 25); c.fillStyle = '#ff9a4a'; c.fillRect(-88, -13, 176, 6); c.restore(); }
       for (let i = 0; i < 9; i++) { const h = (120 + (i % 3) * 58) * fl * (1 + 0.16 * Math.sin(t * 0.012 + i * 2)); okir(c, 800 + (i - 4) * 17, -22, -Math.PI / 2 + Math.sin(t * 0.004 + i) * 0.2, h, i % 2 ? 1 : -1, ['#c8380f', '#ff8a24', '#ffe07a'], 4, 2); }
       lit(c, () => { glow(c, 800, -90, 420 * fl, '255,150,60', 0.8); for (let i = 0; i < 16; i++) { const u = wrap(t * 0.00036 + i * 0.0625, 1); glow(c, 800 + Math.sin(i * 4 + u * 6) * 80, -120 - u * 700, 8 * (1 - u) + 3, '255,190,100', 1 - u); } });
     }) });
-    for (const [x, z] of [[360, 420], [1250, 430], [560, 640], [1060, 660]]) things.push({ x, z, near: 60, draw: () => sp.plane(z, (c) => { c.fillStyle = INK; c.beginPath(); c.ellipse(x, -36, 154, 46, 0, 0, TAU); c.fill(); c.fillStyle = '#4a3026'; c.beginPath(); c.ellipse(x, -36, 146, 39, 0, 0, TAU); c.fill(); c.fillStyle = '#e9f1fc'; c.beginPath(); c.ellipse(x, -60, 130, 17, 0, 0, TAU); c.fill(); }, x) });
+    for (const [x, z] of [[360, 420], [1250, 430], [560, 640], [1060, 660]]) things.push({ x, z, near: 60, draw: () => sp.plane(z, (c) => { c.fillStyle = INK; c.beginPath(); c.ellipse(x, -36, 154, 46, 0, 0, TAU); c.fill(); c.fillStyle = '#4a3026'; c.beginPath(); c.ellipse(x, -36, 146, 39, 0, 0, TAU); c.fill(); c.fillStyle = green ? '#6a4632' : '#e9f1fc'; c.beginPath(); c.ellipse(x, -60, 130, 17, 0, 0, TAU); c.fill(); }, x) });
     inOrder(sp, things);
   }, s.view);
 }

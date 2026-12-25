@@ -48,7 +48,7 @@ export const GRAVITY = 0.0026;
 export type Move = 'walk' | 'dash' | 'skid' | 'hop' | 'glide';
 export interface FootState { x: number; y: number; pitch: number }
 export interface BodyState {
-  x: number; y: number; scale: number; opacity: number; turn: number; look: number;
+  x: number; y: number; z: number; scale: number; opacity: number; turn: number; look: number; /** 1 facing the lens, -1 with their back to it. */ front: number;
   /** The surface under the feet, degrees: 0 floor, 90 left wall, 180 ceiling. */
   tilt: number;
   falter: number; graft: number;
@@ -57,12 +57,17 @@ export interface BodyState {
   air: number;
   /** px per ms along the ground, and up and down. */
   vx: number; vy: number;
+  /** 0..1: how much of a walk the arms are in. */
+  strolls: number;
   move: Move | null;
   /** World x and lift of each foot (screen-left, screen-right). */
   feet: [FootState, FootState];
   /** Weight of the dash pose, for afterimages. */
   dash: number;
+  aim: Aim | null;
 }
+/** Where the weapon is being put, and how firmly (0..1). */
+export interface Aim { x: number; y: number; z: number; deg: number; on: number; w: number }
 
 const JOINTS = Object.keys(poseFor('idle', 0)) as (keyof Joints)[];
 const SKID = new Set<PoseId>(['recoil', 'recoilL', 'recoil_skid', 'parryL', 'parryR', 'weapon_lock_brace', 'slide']);
@@ -80,8 +85,34 @@ function moveOf(k: PerformanceKey, pose: PoseId, dist: number, dur: number): Mov
 }
 
 interface Plant { X: number; off: number; lift: number; pitch: number }
+/** How many steps a distance takes: at the pace people really walk, unless the legs are too short for it. */
+const stepsIn = (move: Move, dist: number, dur: number, scale = 1) => {
+  const d = Math.abs(dist) / Math.max(0.3, scale); const run = move === 'dash';
+  return Math.max(1, Math.min(Math.ceil(d / (run ? 150 : 90)), Math.max(Math.round(dur / (run ? 270 : 500)), Math.ceil(d / (run ? 400 : 200)))));
+};
+/** Poses whose arms are free to swing along with the legs. */
+const FREE_ARMS = new Set<PoseId>(['walk_stride', 'idle', 'idle_breathe', 'loom', 'step']);
+/**
+ * Arms on a walk. Each goes with the opposite leg; the elbow only ever bends forward, closes a little
+ * as the hand comes up in front and opens as it falls behind. `c` runs -1..1, +1 with arm A in front.
+ */
+function swingArms(j: Joints, c: number, w: number, faces: number, run: boolean, mass: Mass) {
+  const f = faces < 0 ? -1 : 1; const side = clamp((Math.abs(faces) - 0.25) / 0.5);
+  const arm = (k: number, much: number): [number, number] => {
+    const up = (run ? 6 + k * 36 : 1 + k * (k > 0 ? 15 : 20)) * much;
+    const bend = run ? 82 + k * 14 : 13 + Math.max(0, k) * 17 * much + Math.min(0, k) * 6;
+    return [up, bend];
+  };
+  // A heavy thing in the hand keeps that arm nearly still.
+  const [au, al] = arm(c, mass === HEAVY ? 0.25 : mass === LIGHT ? 0.6 : 1); const [bu, bl] = arm(-c, 1);
+  // Seen from the front the swing is towards us: the arm in front looks shorter and turns in.
+  const front = (k: number): [number, number] => [11 + k * 2, run ? -96 - k * 22 : -13 - k * 10];
+  const [fa, fb] = [front(c), front(-c)];
+  j.aUp = lerp(j.aUp, lerp(fa[0], -f * au, side), w); j.aLo = lerp(j.aLo, lerp(fa[1], -f * al, side), w);
+  j.bUp = lerp(j.bUp, lerp(fb[0], f * bu, side), w); j.bLo = lerp(j.bLo, lerp(fb[1], f * bl, side), w);
+}
 /** One foot through one key: lifted, carried forward and set down, never dragged while it bears weight. */
-function stepFoot(p: Plant, X: number, off: number, q: number, raw: number, move: Move, lead: boolean): Plant {
+function stepFoot(p: Plant, X: number, off: number, q: number, raw: number, move: Move, lead: boolean, n = 1): Plant {
   const dist = X - p.X;
   const shift = Math.abs(off - p.off);
   if (Math.abs(dist) < 5) {
@@ -92,15 +123,16 @@ function stepFoot(p: Plant, X: number, off: number, q: number, raw: number, move
   }
   if (move === 'skid') return { X: lerp(p.X, X, q), off: lerp(p.off, off, clamp(raw * 2.5)), lift: 0, pitch: (lead ? -1 : 1) * 7 * Math.sin(raw * Math.PI) };
   if (move === 'hop' || move === 'glide') return { X: lerp(p.X, X, q), off: lerp(p.off, off, q), lift: 0, pitch: move === 'hop' ? 26 * Math.sin(raw * Math.PI) : 0 };
-  const stride = move === 'dash' ? 430 : 215;
-  const n = Math.max(1, Math.round(Math.abs(dist) / stride));
-  const s = Math.min(q * n, n - 1e-6);
-  const i = Math.floor(s);
-  const w = clamp((s - i - (lead ? 0 : 0.45)) / 0.55);
-  const e = q >= 1 ? 1 : w * w * (3 - 2 * w);
-  const reach = q >= 1 ? 1 : (i + e) / n;
-  const height = (move === 'dash' ? 74 : 36) * Math.min(1, Math.abs(dist) / 120);
-  return { X: lerp(p.X, X, reach), off: lerp(p.off, off, reach), lift: q >= 1 ? 0 : Math.sin(w * Math.PI) * height, pitch: q >= 1 ? 0 : Math.sin(w * Math.PI * 2) * (move === 'dash' ? 38 : 20) * Math.sign(dist) };
+  // One foot passes the other, and the last step only comes up beside it.
+  const u = Math.min(q * (n + 1), n + 1 - 1e-6); const k = Math.floor(u); const land = (i: number) => (i < 0 ? 0 : Math.min(1, (i + 1) / n));
+  const mine = (k % 2 === 0) === lead;
+  const w = mine ? clamp((u - k - 0.08) / 0.84) : 1;
+  const e = w * w * (3 - 2 * w);
+  const from = land(mine ? k - 2 : k - 1); const reach = q >= 1 ? 1 : mine ? lerp(from, land(k), e) : from;
+  const height = (move === 'dash' ? 74 : 34) * Math.min(1, Math.abs(dist) / 120);
+  // On the move the feet fall nearly on one line; standing, they come apart again.
+  const narrow = n > 1 ? 1 - 0.6 * clamp(Math.min(q, 1 - q) * (n + 1)) : 1;
+  return { X: lerp(p.X, X, reach), off: lerp(p.off, off, reach) * narrow, lift: q >= 1 || !mine ? 0 : Math.sin(w * Math.PI) * height, pitch: q >= 1 || !mine ? 0 : Math.sin(w * Math.PI * 2) * (move === 'dash' ? 38 : 22) * Math.sign(dist) };
 }
 
 /** Heavy weapons carry the arm past its mark; light ones snap to it. */
@@ -117,7 +149,7 @@ export const EMPTY: Mass = { overshoot: 0.1, drag: 0, stiffness: 0.002, damping:
  * it. [when a joint starts, when it is done], as shares of the key.
  */
 const WHIP: Record<keyof Joints, [number, number]> = {
-  legA: [0, 0.55], legB: [0, 0.55], fA: [0, 0.6], fB: [0, 0.6], dy: [0, 0.6], roll: [0, 0.65], torso: [0, 0.78], head: [0, 0.5],
+  cross: [0, 0.55], heels: [0, 0.55], knee: [0, 0.55], legA: [0, 0.55], legB: [0, 0.55], fA: [0, 0.6], fB: [0, 0.6], dy: [0, 0.6], roll: [0, 0.65], torso: [0, 0.78], head: [0, 0.5],
   aUp: [0.12, 0.9], bUp: [0.05, 0.8], aLo: [0.3, 1], bLo: [0.18, 0.92], aW: [0.42, 1], bW: [0.42, 1],
 };
 const DRAG: Partial<Record<keyof Joints, number>> = { torso: 0.03, bUp: 0.07, aUp: 0.08, bLo: 0.14, aLo: 0.15, aW: 0.22, bW: 0.22 };
@@ -126,9 +158,16 @@ const LATE = 0.22;
 const BLOW = new Set<PoseId>(['strikeAcross', 'slashAcross', 'hammerDown', 'slamDown', 'thrustL', 'thrustR', 'sweepL', 'sweepR', 'punchL', 'punchR', 'crossB', 'slash_followthrough', 'kick', 'stomp', 'loose']);
 const WOUND = new Set<PoseId>(['coil_anticipation', 'slashUp', 'slashUpL', 'hammerUp', 'slamUp', 'draw', 'midair_acrobatic', 'stance_low_guard']);
 
-function posture(c: CastMember, t: number, mass: Mass) {
+/** What a body brings with it from the shot before. */
+export interface Carry { joints: Joints; turn: number; look: number }
+/** A tray or a child needs both arms, however far it is carried. */
+const carryBoth = (c: CastMember) => !!c.reach;
+/** How long a carried pose takes to become this shot's own. */
+const CARRY_MS = 720;
+
+function posture(c: CastMember, t: number, mass: Mass, carry?: Carry | null) {
   const turn0 = c.turn ?? 0;
-  const s = { x: c.x, y: c.y ?? 850, scale: c.scale ?? 1, opacity: c.opacity ?? 1, turn: turn0, look: c.look ?? turn0, tilt: c.tilt ?? 0, falter: c.falter ?? 0, graft: c.graft ?? 1 };
+  const s = { x: c.x, z: c.z ?? 0, y: c.y ?? 850, scale: c.scale ?? 1, opacity: c.opacity ?? 1, turn: turn0, look: c.look ?? turn0, tilt: c.tilt ?? 0, falter: c.falter ?? 0, graft: c.graft ?? 1, front: c.away ? -1 : 1 };
   let pose: PoseId = c.pose ?? 'idle';
   const joints: Joints = { ...poseFor(pose, turn0) };
   let dash = pose === 'dash_lean_blur' ? 1 : 0;
@@ -136,14 +175,26 @@ function posture(c: CastMember, t: number, mass: Mass) {
     { X: s.x, off: stance(joints, -1), lift: 0, pitch: 0 },
     { X: s.x, off: stance(joints, 1), lift: 0, pitch: 0 },
   ];
+  if (carry && t < CARRY_MS) {
+    // The cut comes in the middle of the movement: they start as they were, and one foot after the other finds its new place.
+    const raw = t / CARRY_MS;
+    const k = EASE.inOut(raw);
+    feet[0] = stepFoot({ ...feet[0], off: stance(carry.joints, -1) }, s.x, feet[0].off, k, raw, 'walk', true);
+    feet[1] = stepFoot({ ...feet[1], off: stance(carry.joints, 1) }, s.x, feet[1].off, k, raw, 'walk', false);
+    for (const j of JOINTS) joints[j] = lerp(carry.joints[j], joints[j], k);
+    s.turn = lerp(carry.turn, s.turn, k); s.look = lerp(carry.look, s.look, k);
+  }
   let goalX = s.x;
   let faces = turn0;
   let air = 0;
   let move: Move | null = null;
   let bob = 0;
   const swing: Partial<Joints> = {};
+  /** Where the arms are in the step being taken. */
+  let stride = null as { c: number; w: number; faces: number; run: boolean } | null;
   /** The pose he is making for: a named one, or exact angles. */
   let exact: Joints | null = null;
+  let aim = null as Aim | null;
   for (const k of c.keys ?? []) {
     if (t < k.at) break;
     const dur = Math.max(1, k.dur ?? 420);
@@ -161,11 +212,13 @@ function posture(c: CastMember, t: number, mass: Mass) {
     if (k.turn !== undefined) faces = k.turn;
     const wasX = goalX;
     const wasScale = s.scale;
+    const deeper = (k.z ?? s.z) - s.z;
     const grow = (k.scale ?? wasScale) - wasScale;
-    (['x', 'y', 'scale', 'opacity', 'turn', 'look', 'tilt', 'falter', 'graft'] as const).forEach((f) => {
+    (['x', 'y', 'z', 'scale', 'opacity', 'turn', 'look', 'tilt', 'falter', 'graft'] as const).forEach((f) => {
       const v = k[f] ?? (f === 'look' ? k.turn : undefined);
       if (v !== undefined) s[f] = lerp(s[f], v, p);
     });
+    if (k.away !== undefined) s.front = lerp(s.front, k.away ? -1 : 1, p);
     if (k.x !== undefined) goalX = k.x;
     if (k.pose || k.joints) {
       if (k.pose) pose = k.pose;
@@ -173,37 +226,58 @@ function posture(c: CastMember, t: number, mass: Mass) {
       const to = exact ?? poseFor(pose, faces);
       const since = t - k.at - dur;
       for (const j of JOINTS) {
-        const from = joints[j];
-        joints[j] = lerp(from, to[j], lead(j));
+        let from = joints[j];
+        let goal = to[j];
+        if (j === 'aUp') {
+          // An arm raised overhead comes down over the top and in front, never back round underneath.
+          if (blow && from > 100 && goal < 0) goal += 360;
+          else { while (from - goal > 200) from -= 360; while (goal - from > 200) from += 360; }
+        }
+        joints[j] = lerp(from, goal, lead(j));
         // Follow-through: a fast key rings past its mark and settles.
-        if (since > 0 && since < 900 && quick && j !== 'fA' && j !== 'fB') swing[j] = (swing[j] ?? 0) + clamp((to[j] - from) * (blow ? mass.overshoot + 0.12 : mass.overshoot), -58, 58) * Math.exp(-since / ring) * Math.sin(since * (blow ? 0.02 : 0.0165));
+        if (since > 0 && since < 900 && quick && j !== 'fA' && j !== 'fB') swing[j] = (swing[j] ?? 0) + clamp((goal - from) * (blow ? mass.overshoot + 0.12 : mass.overshoot), -58, 58) * Math.exp(-since / ring) * Math.sin(since * (blow ? 0.02 : 0.0165));
       }
       dash = lerp(dash, pose === 'dash_lean_blur' ? 1 : 0, p);
     }
+    if (k.aim) {
+      const { at: [ax, ay, az = 0], deg, on = 0.8 } = k.aim;
+      if (!aim || aim.w < 0.02) aim = { x: ax, y: ay, z: az, deg, on, w: p };
+      else aim = { x: lerp(aim.x, ax, p), y: lerp(aim.y, ay, p), z: lerp(aim.z, az, p), deg: aim.deg + ((((deg - aim.deg) % 360) + 540) % 360 - 180) * p, on: lerp(aim.on, on, p), w: lerp(aim.w, 1, p) };
+    } else if (aim && (k.pose || k.joints)) aim = { x: aim.x, y: aim.y, z: aim.z, deg: aim.deg, on: aim.on, w: aim.w * (1 - p) };
     if (k.pose || k.joints || k.x !== undefined) {
       const to = exact ?? poseFor(pose, faces);
       const dist = goalX - feet[0].X;
       const m = moveOf(k, pose, goalX - wasX, dur);
       const right = dist > 0;
-      feet[0] = stepFoot(feet[0], goalX, stance(to, -1), p, raw, m, !right);
-      feet[1] = stepFoot(feet[1], goalX, stance(to, 1), p, raw, m, right);
+      const n = stepsIn(m, goalX - wasX, dur, s.scale);
+      feet[0] = stepFoot(feet[0], goalX, stance(to, -1), p, raw, m, !right, n);
+      feet[1] = stepFoot(feet[1], goalX, stance(to, 1), p, raw, m, right, n);
       if (raw < 1 && k.x !== undefined && Math.abs(goalX - wasX) > 5) {
         move = m;
-        if (m === 'hop') air = Math.max(air, 0.5 * GRAVITY * (raw * dur) * ((1 - raw) * dur));
+        if (m === 'hop' && !k.leap) air = Math.max(air, Math.min(420, 0.5 * GRAVITY * dur * dur * 0.25) * 4 * raw * (1 - raw));
         if (m === 'walk' || m === 'dash') {
-          const n = Math.max(1, Math.round(Math.abs(goalX - wasX) / (m === 'dash' ? 430 : 215)));
-          bob = Math.abs(Math.sin(p * n * 2 * Math.PI)) * (m === 'dash' ? 20 : 9);
+          const u = p * (n + 1);
+          if (FREE_ARMS.has(pose)) {
+            const fade = clamp((Math.min(raw, 1 - raw) * dur) / 260) * clamp(Math.abs(goalX - wasX) / 160);
+            // +1 at the moment the foot on arm B's side lands in front, whichever way he is going and facing.
+            stride = { c: -Math.cos(u * Math.PI) * (faces < 0 ? -1 : 1), w: fade, faces, run: m === 'dash' };
+            swing.roll = (swing.roll ?? 0) + Math.sin(u * Math.PI) * 1.3 * fade;
+          }
+          // Highest over the standing leg, lowest with both feet down.
+          bob = Math.abs(Math.cos(u * Math.PI)) * (m === 'dash' ? 20 : 8) * clamp((Math.min(raw, 1 - raw) * dur) / 200);
         }
       }
     }
     // Walking towards or away from the lens: the same steps, seen end-on.
-    if (Math.abs(grow) > 0.04 && raw < 1 && !k.leap && !isAirborne(pose) && Math.abs(goalX - wasX) < 200) {
-      const n = Math.max(1, Math.round((Math.abs(grow) * 1500) / (dur < 700 ? 330 : 215)));
+    const toward = Math.abs(grow) * 1500 + Math.abs(deeper);
+    if (toward > 60 && raw < 1 && !k.leap && !isAirborne(pose) && Math.abs(goalX - wasX) < Math.max(200, toward * 0.5)) {
+      const n = stepsIn(dur < 700 ? 'dash' : 'walk', Math.hypot(toward, goalX - wasX), dur);
       const phase = p * n * Math.PI;
       feet[0].lift = Math.max(0, Math.sin(phase)) * 34;
       feet[1].lift = Math.max(0, -Math.sin(phase)) * 34;
       bob = Math.abs(Math.sin(phase)) * -7 + 8;
       move = dur < 700 ? 'dash' : 'walk';
+      if (FREE_ARMS.has(pose)) stride = { c: Math.cos(phase), w: clamp((Math.min(raw, 1 - raw) * dur) / 260), faces, run: dur < 700 };
     }
     if (k.leap && raw < 1) {
       // Closed form of vy += g * dt from take-off to landing.
@@ -223,8 +297,9 @@ function posture(c: CastMember, t: number, mass: Mass) {
     joints.dy += 26 * w * 5;
   }
   for (const j of JOINTS) if (swing[j]) joints[j] += swing[j]!;
+  if (stride && !carryBoth(c)) swingArms(joints, stride.c, stride.w, stride.faces, stride.run, mass);
   joints.dy += bob;
-  return { s, joints, feet, air, move, dash };
+  return { s, joints, feet, air, move, dash, aim, strolls: stride?.w ?? 0 };
 }
 
 export interface Build {
@@ -234,15 +309,24 @@ export interface Build {
   claw?: boolean; lost?: boolean;
   /** Strength of the river carrying a floating body. */
   current?: number;
+  /** How they were standing when the shot before was cut. */
+  carry?: Carry | null;
+}
+/** Somebody's marks at one moment, without building the body. */
+export const poseAt = (c: CastMember, t: number) => posture(c, t, EMPTY);
+/** The pose somebody ends a shot in, for the next shot to pick up. */
+export function endOf(c: CastMember, t: number): Carry {
+  const { s, joints } = posture(c, t, EMPTY);
+  return { joints, turn: s.turn, look: s.look };
 }
 
 /** The whole body at a moment in the beat. */
-export function solveBody(c: CastMember, t: number, mass: Mass, gravity = 1, seed = 0, { heft = 0, claw = false, lost = false, current = 0 }: Build = {}): BodyState {
-  const now = posture(c, t, mass);
+export function solveBody(c: CastMember, t: number, mass: Mass, gravity = 1, seed = 0, { heft = 0, claw = false, lost = false, current = 0, carry }: Build = {}): BodyState {
+  const now = posture(c, t, mass, carry);
   const dt = 12;
   const t0 = Math.max(0, t - dt);
-  const soon = posture(c, t + dt, mass);
-  const ago = posture(c, t0, mass);
+  const soon = posture(c, t + dt, mass, carry);
+  const ago = posture(c, t0, mass, carry);
   const vx = (soon.s.x - ago.s.x) / (t + dt - t0);
   const vy = (soon.s.y - soon.air - ago.s.y + ago.air) / (t + dt - t0);
   const { s, joints: j } = now;
@@ -313,7 +397,7 @@ export function solveBody(c: CastMember, t: number, mass: Mass, gravity = 1, see
   const feet: [FootState, FootState] = [foot(0), foot(1)];
   feet[0].x += now.feet[0].off * s.scale;
   feet[1].x += now.feet[1].off * s.scale;
-  return { ...s, joints: j, air: now.air, vx, vy, move: now.move, feet, dash: now.dash };
+  return { ...s, joints: j, air: now.air, vx, vy, strolls: now.strolls, move: now.move, feet, dash: now.dash, aim: now.aim };
 }
 
 export interface LegPose { hip: [number, number]; thigh: number; thighLen: number; knee: [number, number]; shin: number; shinLen: number; ankle: [number, number] }
@@ -341,7 +425,7 @@ export function solveLeg(hip: [number, number], ankle: [number, number], fold: n
 }
 /** How far the pelvis has to sink so that neither leg is longer than it is. */
 export function pelvisDrop(hips: [number, number][], ankles: [number, number][]) {
-  const reach = THIGH + SHIN - 3;
+  const reach = THIGH + SHIN - 1.5;
   return Math.max(0, ...hips.map((h, i) => {
     const dx = Math.min(reach * 0.9, Math.abs(ankles[i][0] - h[0]));
     return ankles[i][1] - Math.sqrt(reach * reach - dx * dx) - h[1];
@@ -377,6 +461,15 @@ export class StrandSim {
   readonly p: [number, number][] = [];
   private v: [number, number][] = [];
   constructor(private spec: StrandPhysics, private seed: number) {}
+  /** How it hung in the shot before, as offsets from the root in units of its own length. */
+  private hung: { p: [number, number][]; v: [number, number][] } | null = null;
+  /** Its hang now, for the next shot. */
+  shape(size: number) {
+    if (!this.p.length) return null;
+    const k = this.spec.len * size;
+    return { p: this.p.map(([x, y]): [number, number] => [(x - this.p[0][0]) / k, (y - this.p[0][1]) / k]), v: this.v.map(([x, y]): [number, number] => [x / k, y / k]) };
+  }
+  adopt(q: { p: [number, number][]; v: [number, number][] } | null) { this.hung = q; }
 
   /** `dir` is the rest direction in radians (0 = screen-right, PI/2 = down). */
   update(ax: number, ay: number, dir: number, size: number, dt: number, time: number, wind: number, floor: number, weight = 1, wet = 0) {
@@ -395,17 +488,23 @@ export class StrandSim {
       this.v.length = 0;
       for (let i = 0; i <= n; i++) { this.p.push([ax + c * seg * i, ay + s * seg * i]); this.v.push([0, 0]); }
     }
+    const kept = first && this.hung?.p.length === n + 1;
+    if (kept) {
+      const k = len * size;
+      this.hung!.p.forEach(([x, y], i) => { this.p[i] = [ax + x * k, ay + y * k]; this.v[i] = [this.hung!.v[i][0] * k, this.hung!.v[i][1] * k]; });
+      this.hung = null;
+    }
     const from: [number, number] = [this.p[0][0], this.p[0][1]];
     // A new shot opens on cloth that has already found its hang.
-    const span = first ? 700 : dt;
+    const span = first && !kept ? 700 : dt;
     const steps = Math.max(1, Math.ceil(span / 8));
     if (span <= 0) return;
     const h = span / steps;
     for (let q = 1; q <= steps; q++) {
-      const k = first ? 1 : q / steps;
+      const k = first && !kept ? 1 : q / steps;
       this.p[0][0] = lerp(from[0], ax, k);
       this.p[0][1] = lerp(from[1], ay, k);
-      const clock = time + (first ? (q - steps) * h : 0);
+      const clock = time + (first && !kept ? (q - steps) * h : 0);
       for (let i = 1; i <= n; i++) {
         const [px, py] = this.p[i - 1];
         const u = i / n;

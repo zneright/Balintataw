@@ -1,5 +1,6 @@
 import type { Beat, Cue, Episode, FlashKind, Scene, ShakeTier } from '../types/episode';
-import { framing } from './CameraStage';
+import { FLOOR, PIVOT, framing, lensFor } from './CameraStage';
+import { poseAt } from '../physics/ArticulatedBodyPhysicsEngine';
 import { TAU, cameraAt, clamp, ramp, type Cam } from './math';
 
 export type PlayMode = 'cinema' | 'step';
@@ -12,6 +13,16 @@ export interface FlatBeat extends Beat {
   start: number;
 }
 export type Sweep = [tipX: number, tipY: number, handX: number, handY: number, chestX: number, chestY: number];
+export interface Footing {
+  /** Each sole in stage coordinates, and how far it is off the ground. */
+  feet: { x: number; y: number; lift: number }[];
+  /** Body size here, 1 = an ordinary adult on the actors' mark. */
+  size: number;
+  /** How much of their weight is on the floor. */
+  weight: number;
+  /** Which side the light is on, and how strongly it throws a shadow. */
+  side: number; strong: number;
+}
 export interface Frame {
   /** Story time in ms. Stops on pause and hit-stop, so everything drawn from it freezes together. */
   time: number;
@@ -80,6 +91,23 @@ export function wetOf(b: Beat, t: number) {
 /** Lenses that are aimed at one thing and must stay on it. */
 const CLOSE = new Set<string>(['extreme_closeup', 'macro_footwork', 'manga_eye_cutin', 'clash_lock_closeup']);
 
+/** Carries the lens around one spot or one person: they keep their size and their place in the frame while the world turns behind them. */
+function circle(cam: Cam, beat: FlatBeat, elapsed: number) {
+  const { round } = beat.camera!; const { hy, D } = lensFor(beat.cameraAngle);
+  const who = typeof round === 'string' ? beat.cast?.find((m) => m.who === round) : undefined;
+  if (typeof round === 'string' && !who) return;
+  const s = who ? poseAt(who, elapsed).s : { x: round![0] as number, z: round![1] as number };
+  const start = who ? { x: who.x, z: who.z ?? 0 } : s;
+  const a = ((cam.orbit ?? 0) / 180) * Math.PI;
+  const X = PIVOT + (s.x - PIVOT) * Math.cos(a) - s.z * Math.sin(a); const Z = (s.x - PIVOT) * Math.sin(a) + s.z * Math.cos(a);
+  const k0 = D / Math.max(D * 0.3, D + start.z); const k = D / Math.max(D * 0.3, D + Z);
+  const up = (hy + (FLOOR - hy) * k0 - cam.y) / k0;
+  // Somebody on the move is kept in the middle, with a little more room ahead of them.
+  cam.x = X + (who && Math.abs(s.x - start.x) + Math.abs(s.z - start.z) + Math.abs(cam.x - start.x) > 300 ? 0 : cam.x - start.x);
+  cam.y = hy + (FLOOR - hy) * k - up * k;
+  cam.zoom *= k0 / k;
+}
+
 export class PlaybackEngine {
   readonly beats: FlatBeat[];
   readonly total: number;
@@ -87,6 +115,10 @@ export class PlaybackEngine {
   readonly anchors = new Map<string, [number, number]>();
   /** The path of each blade since the last frame, by tip anchor: tip, hand and chest, oldest first. */
   readonly sweeps = new Map<string, Sweep[]>();
+  /** Where everyone's feet are this frame, for the shadows on the floor. Written by the rigs, emptied by the stage. */
+  readonly footing: Footing[] = [];
+  /** How hair and cloth hung when the last shot was cut, by performer. */
+  readonly hanging = new Map<string, { index: number; turn: number; hang: unknown }>();
   /** The strongest spell on stage, for the rim light on every body. Written by the stage after each frame. */
   spell: { x: number; y: number; rgb: string } | null = null;
   /** Reduced flashing and shake. */
@@ -102,7 +134,9 @@ export class PlaybackEngine {
   private held = false;
   private ended = false;
   private nextCue = 0;
+  private led = -1;
   private freeze = 0;
+  private inked = -1e6;
   private trauma = 0;
   private tremor = { left: 0, power: 0 };
   private flash: { kind: FlashKind; left: number; ink?: string; total: number } | null = null;
@@ -120,6 +154,7 @@ export class PlaybackEngine {
   private frameSubs = new Set<(f: Frame) => void>();
   private lateSubs = new Set<(f: Frame) => void>();
   private cueSubs = new Set<(c: Cue) => void>();
+  private leadSubs = new Set<(b: FlatBeat) => void>();
   private cutSubs = new Set<(b: FlatBeat, seek: boolean) => void>();
 
   constructor(ep: Episode) {
@@ -134,6 +169,8 @@ export class PlaybackEngine {
   getSnapshot = () => this.snap;
   onFrame = (fn: (f: Frame) => void, late = false) => { const to = late ? this.lateSubs : this.frameSubs; to.add(fn); return () => { to.delete(fn); }; };
   onCue = (fn: (c: Cue) => void) => { this.cueSubs.add(fn); return () => { this.cueSubs.delete(fn); }; };
+  /** The next shot's voice is due, ahead of its picture. */
+  onLead = (fn: (b: FlatBeat) => void) => { this.leadSubs.add(fn); return () => { this.leadSubs.delete(fn); }; };
   onCut = (fn: (b: FlatBeat, seek: boolean) => void) => { this.cutSubs.add(fn); return () => { this.cutSubs.delete(fn); }; };
 
   // --- transport -----------------------------------------------------------
@@ -174,6 +211,7 @@ export class PlaybackEngine {
 
   private go(index: number, elapsed: number, seek: boolean) {
     this.index = index;
+    if (seek) this.led = -1;
     this.elapsed = elapsed;
     this.held = this.ended = false;
     this.freeze = 0;
@@ -214,6 +252,17 @@ export class PlaybackEngine {
     this.time += dt;
     const cues = this.cues();
     while (dt > 0 && this.nextCue < cues.length && cues[this.nextCue].at <= this.elapsed) this.dispatch(cues[this.nextCue++]);
+    // J-cut: what comes next is heard before it is seen. In Step mode nobody knows when that will be.
+    const next = this.beats[this.index + 1];
+    if (dt > 0 && next && this.mode === 'cinema' && this.led !== next.index) {
+      const left = this.beats[this.index].duration - this.elapsed;
+      const ahead = Math.max(next.early?.ms ?? 0, next.line?.lead ?? 0);
+      if (ahead && left <= ahead) {
+        this.led = next.index;
+        if (next.early) this.dispatch({ at: 0, sfx: next.early.sfx, gain: next.early.gain });
+        if (next.line?.lead) this.leadSubs.forEach((f) => f(next));
+      }
+    }
     if (dt > 0 && this.elapsed >= this.beats[this.index].duration && !this.hold?.()) {
       // A fight is one held breath: Step mode stops at the talk, not between blows.
       if (this.mode === 'cinema' || this.beats[this.index].combat) this.next();
@@ -225,6 +274,7 @@ export class PlaybackEngine {
   private render(dt: number) {
     const beat = this.beats[this.index];
     const cam = cameraAt(beat.camera ?? (beat.insert && beat.insert.id !== 'eye-cutin' ? undefined : framing(beat.cameraAngle)), this.elapsed, beat.duration);
+    if (beat.camera?.round) circle(cam, beat, this.elapsed);
     // Handheld drift: the frame is never perfectly still.
     const t = this.time / 1000;
     cam.x += Math.sin(t * 0.53) * 5 + Math.sin(t * 0.91 + 1) * 3;
@@ -234,7 +284,7 @@ export class PlaybackEngine {
       const k = 1 - this.punch.left / this.punch.dur;
       cam.zoom *= 1 + this.punch.by * (k < 0.82 ? k / 0.82 : (1 - k) / 0.18);
     }
-    if (beat.combat && !beat.insert && !CLOSE.has(beat.cameraAngle ?? '')) {
+    if (beat.combat && !beat.camera?.locked && !beat.insert && !CLOSE.has(beat.cameraAngle ?? '')) {
       let n = 0; let mid = 0;
       for (const m of beat.cast ?? []) { const p = this.anchors.get(`${m.key ?? m.who}.chest`); if (p && !m.blur && p[0] > -200 && p[0] < 1800) { mid += p[0]; n++; } }
       if (n) this.chase += (clamp((mid / n - cam.x) * 0.34, -120, 120) - this.chase) * (1 - Math.exp(-dt / 130));
@@ -266,7 +316,7 @@ export class PlaybackEngine {
       }
     }
     const fl = this.flash;
-    const flash = fl ? { kind: fl.kind, alpha: fl.kind === 'invert' ? 1 : clamp(fl.left / FLASH_MS[fl.kind]), ...(fl.ink && fl.left < fl.total * 0.5 && { ink: fl.ink }) } : null;
+    const flash = fl ? { kind: fl.kind, alpha: fl.kind === 'invert' ? 1 : clamp(fl.left / FLASH_MS[fl.kind]) * (fl.kind === 'ember' ? 0.7 : 1), ...(fl.ink && fl.left < fl.total * 0.5 && { ink: fl.ink }) } : null;
     const er = this.erosion;
     // In at once, held, and gone inside the last quarter.
     const erosion = er ? clamp((er.total - er.left) / 60) * clamp(er.left / (er.total * 0.25)) : 0;
@@ -297,7 +347,10 @@ export class PlaybackEngine {
     if (c.shake) this.trauma = Math.min(1, this.trauma + (typeof c.shake === 'string' ? SHAKE[c.shake] : c.shake));
     if (c.shake === 'cataclysm') this.tremor = { left: 1100, power: 0.9 };
     if (c.tremor) this.tremor = { left: c.tremor.dur, power: c.tremor.power };
-    if (c.flash && !this.calm) { const left = c.flash === 'invert' && c.hitStop ? c.hitStop : FLASH_MS[c.flash]; this.flash = { kind: c.flash, left, total: left, ink: c.ink }; }
+    // Ink frames are punctuation: a second one straight after the first says nothing.
+    const again = c.flash === 'invert' && this.time - this.inked < 1500;
+    if (c.flash === 'invert' && !again) this.inked = this.time;
+    if (c.flash && !this.calm && !again) { const left = c.flash === 'invert' && c.hitStop ? c.hitStop : FLASH_MS[c.flash]; this.flash = { kind: c.flash, left, total: left, ink: c.ink }; }
     if (c.hitStop) { this.freeze = c.hitStop; if (c.hitStop >= 70) this.jolt = 0; }
     if (c.erosion) this.erosion = { left: c.erosion, total: c.erosion };
     this.cueSubs.forEach((f) => f(c));

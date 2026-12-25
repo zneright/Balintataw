@@ -93,7 +93,7 @@ export class Fx {
   private rings: Ring[] = [];
   private trails: Trail[] = [];
   /** Fixed points on the stage move with an orbiting lens. */
-  warp: (x: number, y: number) => [number, number] = (x, y) => [x, y];
+  warp: (x: number, y: number, z?: number) => [x: number, y: number, k: number] = (x, y) => [x, y, 1];
   /** The weight of the world, set by the stage every frame. */
   weight = 1;
   private rings3: LooseLink[] = [];
@@ -117,9 +117,11 @@ export class Fx {
     if (!c.vfx) return;
     (Array.isArray(c.vfx) ? c.vfx : [c.vfx]).forEach((v) => this.trigger(v));
   }
-  private at(v: { at?: At }): [number, number] {
+  private at(v: { at?: At }): [number, number] { const [x, y] = this.spot(v); return [x, y]; }
+  /** And how near the lens it is. */
+  private spot(v: { at?: At }): [number, number, number?] {
     if (!v.at) return [W / 2, H / 2];
-    return typeof v.at === 'string' ? this.anchors.get(v.at) ?? [W / 2, H / 2] : this.warp(v.at[0], v.at[1]);
+    return typeof v.at === 'string' ? this.anchors.get(v.at) ?? [W / 2, H / 2] : this.warp(v.at[0], v.at[1], v.at[2]);
   }
   private add(kind: Kind, x: number, y: number, o: Partial<P>) {
     if (this.ps.length > 1300) this.ps.shift();
@@ -319,7 +321,7 @@ export class Fx {
     for (const p of this.ps) if (p.kind === 'smoke' || p.kind === 'mud' || p.kind === 'flake' || p.tongue) this.particle(ctx, p);
     this.loose(ctx);
     for (const t of this.trails) this.smear(ctx, t);
-    for (const e of this.emitters) { const paint = PAINTED[e.cue.type]; if (paint && (typeof e.cue.at !== 'string' || this.anchors.has(e.cue.at))) { const [x, y] = this.at(e.cue); const [tx, ty] = e.cue.to ? this.at({ at: e.cue.to }) : [x, y]; paint({ ctx, x, y, tx, ty, k: 1 - e.left / e.total, age: e.total - e.left, left: e.left, n: e.cue.amount ?? 1, v: e.cue }); } }
+    this.painted(ctx, false);
     for (const e of this.emitters) if (e.cue.type === 'smear') this.sakuga(ctx, e); else if (e.cue.type === 'slash') this.crescent(ctx, e); else if (e.cue.type === 'whip') this.whip(ctx, e); else if (e.cue.type === 'gale') this.gale(ctx, e); else if (e.cue.type === 'tide') this.tide(ctx, e); else if (e.cue.type === 'bolt') this.bolt(ctx, e); else if (e.cue.type === 'gravity') this.gravity(ctx, e);
     this.circles(ctx, 1, true);
     ctx.globalCompositeOperation = 'lighter';
@@ -461,10 +463,10 @@ export class Fx {
     const core = v.ink?.core ?? `rgb(${c.core})`;
     const hot = v.style === 'fire' || v.style === 'crimson' || v.style === 'solar';
     ctx.save();
-    ribbon(hot ? 0.3 : 0.44, hot ? 1.2 : 1.1, ink, 0.86, false, hot ? 0.14 : 0.05);
-    ribbon(hot ? 0.38 : 0.54, hot ? 1.15 : 1.07, `rgb(${c.body})`, 0.92, false, hot ? 0.12 : 0.04);
-    ribbon(hot ? 0.58 : 0.7, 1.05, edge, 0.95, false, hot ? 0.08 : 0.02);
-    ribbon(0.88, 1.03, core, 1, false);
+    ribbon(hot ? 0.62 : 0.6, hot ? 1.12 : 1.08, ink, 0.8, false, hot ? 0.08 : 0.04);
+    ribbon(hot ? 0.68 : 0.66, hot ? 1.09 : 1.06, `rgb(${c.body})`, 0.88, false, hot ? 0.07 : 0.03);
+    ribbon(hot ? 0.8 : 0.8, 1.05, edge, 0.95, false, hot ? 0.08 : 0.02);
+    ribbon(0.93, 1.03, core, 1, false);
     const cut = WOODBLOCK[v.style ?? 'steel'];
     if (cut) {
       const wind = !v.style || v.style === 'steel' || v.style === 'chain';
@@ -780,6 +782,16 @@ export class Fx {
       greatChain(ctx, [a[0], a[1]], [b[0], b[1]], 24 * (e.cue.amount ?? 1), 0.05, age);
       return;
     }
+    // A colour of its own: not iron but water, flame or root, pulled into a line.
+    if (e.cue.color) {
+      if (e.cue.breakAt !== undefined && age > e.cue.breakAt) return;
+      const [r, g, b] = e.cue.color.split(',').map(Number); const root = g > r && g > b; const p = sim.p; const n = p.length; const a = clamp(e.left / 160);
+      const trace = (w: number, col: string, off = 0) => { ctx.beginPath(); p.forEach(([x, y], i) => { const [ux, uy] = p[Math.min(n - 1, i + 1)]; const [vx, vy] = p[Math.max(0, i - 1)]; const l = Math.hypot(ux - vx, uy - vy) || 1; const q = off * Math.sin(i * 0.9 - age * 0.012) * Math.sin((i / Math.max(1, n - 1)) * Math.PI); const X = x - ((uy - vy) / l) * q; const Y = y + ((ux - vx) / l) * q; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke(); };
+      ctx.save(); ctx.globalAlpha *= a; ctx.lineJoin = ctx.lineCap = 'round';
+      trace(30, '#070406'); trace(20, `rgb(${root ? '66,98,40' : e.cue.color})`); trace(8, root ? '#a9c25a' : '#ffffff', root ? 3 : 7);
+      if (root) for (let i = 2; i < n - 1; i += 2) { const [x, y] = p[i]; const s = i % 4 ? 1 : -1; poly(ctx, [[x - 9, y], [x + 4, y - 30 * s], [x + 11, y]], '#d6d494'); }
+      ctx.globalCompositeOperation = 'lighter'; trace(46, `rgba(${e.cue.color},.22)`); trace(12, `rgba(${e.cue.color},.6)`, 20); trace(7, `rgba(${e.cue.color},.6)`, -26); ctx.restore(); return;
+    }
     this.links(ctx, sim.p, e.cue.hold ? 1 : clamp(e.left / 90), behind, crack);
     // A flail: the chain is only there to bring this.
     if (e.cue.radius) {
@@ -864,7 +876,20 @@ export class Fx {
     }
   }
 
+  /** Everything drawn whole from its own age, on the near sheet or behind the bodies. */
+  private painted(ctx: Ctx, behind: boolean) {
+    for (const e of this.emitters) {
+      const paint = PAINTED[e.cue.type]; const v = e.cue;
+      if (!paint || !!v.behind !== behind || (typeof v.at === 'string' && !this.anchors.has(v.at)) || (typeof v.to === 'string' && !this.anchors.has(v.to))) continue;
+      const [x, y, near = 1] = this.spot(v); const [tx, ty] = v.to ? this.at({ at: v.to }) : [x, y];
+      const since = v.since ?? 0; const age = e.total - e.left + since;
+      const light = paint({ ctx, x, y, tx, ty, k: age / (e.total + since), age, left: e.left, n: (v.amount ?? 1) * near, v, warp: this.warp, anchors: this.anchors });
+      if (light) e.pin = light;
+    }
+  }
+
   floor(ctx: Ctx, cam: Cam, flat: number) {
+    ctx.save(); ctx.transform(...(project(cam, 1) as Mat)); this.painted(ctx, true); ctx.restore();
     if (this.emitters.some((e) => e.cue.type === 'mandala' && !e.cue.front)) { ctx.save(); ctx.transform(...(project(cam, 1) as Mat)); this.circles(ctx, flat, false); ctx.restore(); }
     const marks = this.emitters.filter((e) => e.cue.type === 'rune' && e.pin);
     if (!marks.length) return;

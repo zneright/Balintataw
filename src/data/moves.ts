@@ -96,9 +96,9 @@ export function move(angle: CameraAngle, duration: number, shot: Shot, cast: (Ca
   const rot = shot.rot ?? (close ? 1.5 : angle === 'dutch_combat' ? 11 : 4) * s;
   return {
     combat: true, duration,
-    ...lens(angle, whip ? x - s * 420 : x - s * (close ? 14 : 60), {
+    ...lens(angle, whip ? x - s * 70 : x - s * (close ? 14 : 60), {
       ...(shot.y !== undefined && { y: shot.y }), ...(shot.zoom && { zoom: shot.zoom }), view: shot.view ?? 0, rot, sweep: close ? undefined : [-9 * s, 9 * s],
-      to: { x: shot.toX ?? x, rot: -rot * 0.45, ...(shot.zoom ? { zoom: shot.zoom * 1.05 } : {}) }, dur: shot.dur ?? (whip ? 260 : close ? duration : 460), ease: close ? 'linear' : 'burst',
+      to: { x: shot.toX ?? x, rot: -rot * 0.45, ...(shot.zoom ? { zoom: shot.zoom * 1.05 } : {}) }, dur: shot.dur ?? (whip ? 420 : close ? duration : 460), ease: close ? 'linear' : 'burst',
     }),
     cast: cast.flat(), cues: cues.flat(), ...rest,
   };

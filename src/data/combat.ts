@@ -61,19 +61,19 @@ const LAND: Record<Side, Record<Swing, PoseId>> = {
 };
 const CONTACT_Y: Record<Swing, number> = { high: 390, cross: 440, thrust: 450, low: 640, fist: 400, claw: 430 };
 /** Distance between the two when a blow lands. */
-const REACH: Record<Swing, number> = { high: 350, cross: 360, thrust: 410, low: 370, fist: 225, claw: 330 };
+const REACH: Record<Swing, number> = { high: 370, cross: 380, thrust: 420, low: 380, fist: 325, claw: 360 };
 const arr = <T,>(v: T | T[] | undefined): T[] => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 
 /** Snap in from one side, land, then drift. */
 export const whipPan = (x: number, y: number, zoom: number, dir: -1 | 0 | 1 = 1): CameraMove =>
-  dir === 0 ? { from: { x, y, zoom }, to: { zoom: zoom + 0.09 }, ease: 'linear' } : { from: { x: x - dir * 620, y: y + 14, zoom: zoom * 0.9, rot: dir * 8 }, to: { x, y, zoom, rot: -dir * 1.5 }, dur: 260, ease: 'snap' };
+  dir === 0 ? { from: { x, y, zoom }, to: { zoom: zoom + 0.09 }, ease: 'linear' } : { from: { x: x - dir * 90, y: y + 14, zoom: zoom * 0.94, rot: dir * 3 }, to: { x, y, zoom, rot: -dir * 1.5 }, dur: 420, ease: 'out' };
 
 function impact(b: Blow, x: number, y: number, grounded: boolean): Cue {
   const dir = b.by === 'L' ? 8 : 172;
   const how = b.how ?? 'clash';
   const at: [number, number] = [x, y];
   const fx: Record<NonNullable<Blow['how']>, Omit<Cue, 'at'>> = {
-    clash: { sfx: 'clash', flash: 'invert', shake: 'light', hitStop: TEMPO.stop.light, kick: { angle: dir, power: 0.6 }, vfx: [{ type: 'sparks', at, amount: 0.9 }] },
+    clash: { sfx: 'clash', shake: 'light', hitStop: TEMPO.stop.light, kick: { angle: dir, power: 0.6 }, vfx: [{ type: 'sparks', at, amount: 0.9 }] },
     parry: { sfx: ['clash', 'glint'], gain: 0.8, shake: 'light', hitStop: TEMPO.stop.light, kick: { angle: dir - 30, power: 0.4 }, vfx: [{ type: 'sparks', at, amount: 0.6, angle: b.by === 'L' ? -40 : -140 }] },
     heavy: impactFrame(b.at, at, dir, 'heavy', { scar: grounded ? undefined : false }),
     hit: { sfx: ['punch', 'bigHit'], flash: 'invert', shake: 'heavy', hitStop: TEMPO.stop.heavy, kick: { angle: dir, power: 1 }, vfx: [{ type: 'impact', at, angle: dir, amount: 0.8 }, { type: 'ring', at, amount: 0.7 }, { type: 'dust', at: [x, 780], amount: 0.7 }, { type: 'focuslines', at, dur: 260 }] },
@@ -101,7 +101,8 @@ export function duel(left: Fighter, right: Fighter) {
       const both = f.hand === 'both' && swing === 'high';
       const offhand = f.hand === 'B' && swing !== 'claw' && swing !== 'fist';
       // The attacker closes the distance; the defender gives ground.
-      const reach = REACH[swing] + (how === 'miss' ? 40 : 0);
+      // Two giants need more floor than two boys.
+      const reach = REACH[swing] + (how === 'miss' ? 40 : 0) + (Math.max(who.L.y ?? 0, who.R.y ?? 0) > 900 ? 80 : 0);
       const step = pos[foe] - s * reach;
       const back = b.drive ?? { clash: 24, parry: 14, heavy: 80, hit: 130, miss: 90 }[how];
       keys[b.by].push(

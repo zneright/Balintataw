@@ -207,6 +207,10 @@ export const PROPS: Record<PropId, PropArt | null> = {
   hilt: { slot: 'handA', tip: 44, art: BrokenHilt },
   chakram: { slot: 'handB', tip: 0, art: <g transform="translate(0 28)"><Chakram /></g> },
   halberd: { slot: 'handA', tip: 330, art: Halberd },
+  torch: {
+    slot: 'handA', tip: 22,
+    art: <g><path d="M-9,-62 L9,-62 L6,96 L-6,96Z" fill="#5a3820" stroke="#1c0f08" strokeWidth={4} /><path d="M-15,-92 L15,-92 L11,-52 L-11,-52Z" fill="#8a6a3c" stroke="#1c0f08" strokeWidth={4} /><g data-flame="1" transform="translate(0 -92) scale(1.5 -1.5)"><path d="M0,-6 C-26,10 -20,40 0,62 C20,40 26,10 0,-6Z" fill="#ff7a22" opacity={0.9} /><path d="M0,0 C-13,12 -10,30 0,42 C10,30 13,12 0,0Z" fill="#ffe39a" /></g></g>,
+  },
   flame: {
     slot: 'handA', tip: 22,
     art: <g data-flame="1" transform="translate(0 20)"><path d="M0,-6 C-26,10 -20,40 0,62 C20,40 26,10 0,-6Z" fill="#ff7a22" opacity={0.9} /><path d="M0,0 C-13,12 -10,30 0,42 C10,30 13,12 0,0Z" fill="#ffe39a" /></g>,
@@ -237,6 +241,12 @@ export const PROPS: Record<PropId, PropArt | null> = {
   bagaEclipse: { slot: 'handA', tip: 300, art: <BagaTalim eclipse /> },
   solarHammer: { slot: 'handA', tip: 128, art: SolarHammer },
   solarHammerB: { slot: 'handB', tip: 128, art: SolarHammer },
+  // The sipit: long iron tongs, held by the reins.
+  tongs: { slot: 'handB', tip: 190, art: <g transform="translate(0 6)"><path d="M-9,-66 L6,60 L-16,124 Q-22,170 -3,182 L-1,170 Q-10,150 -4,130 L14,64 L0,-66Z" fill="#8b93a4" stroke={INK} strokeWidth={3} strokeLinejoin="round" /><path d="M9,-66 L-6,60 L16,124 Q22,170 3,182 L1,170 Q10,150 4,130 L-14,64 L0,-66Z" fill="#5d6474" stroke={INK} strokeWidth={3} strokeLinejoin="round" /><circle cy={62} r={8} fill="#d9c08a" stroke={INK} strokeWidth={2.6} /></g> },
+  // Salabat in a coconut-shell cup, and a round bun.
+  cup: { slot: 'handA', tip: 0, art: <g transform="translate(12 16) scale(1.3)"><path d="M-19,-32 L19,-32 Q19,-4 9,0 L-9,0 Q-19,-4 -19,-32Z" fill="#c9b08a" stroke={INK} strokeWidth={2.4} /><path d="M5,-31 L18,-31 Q18,-5 8,-1Z" fill="#92794f" /><ellipse cy={-32} rx={19} ry={5} fill="#d98a2c" stroke={INK} strokeWidth={2} /><path data-steam="1" d="M-6,-40 Q-12,-54 -4,-64 M6,-40 Q0,-56 8,-70" fill="none" stroke="#fff4e2" strokeWidth={2.6} opacity={0.5} strokeLinecap="round" /></g> },
+  bread: { slot: 'handA', tip: 0, art: <g transform="translate(4 -2) scale(1.35)"><ellipse rx={25} ry={17} fill="#c87a34" stroke={INK} strokeWidth={2.6} /><ellipse cx={-3} cy={-5} rx={15} ry={7} fill="#f0b562" /><path d="M-11,-2 Q0,-11 12,-3" fill="none" stroke="#8a4a1c" strokeWidth={2.2} /></g> },
+  breadB: { slot: 'handB', tip: 0, art: <g transform="translate(4 -2) scale(1.35)"><ellipse rx={25} ry={17} fill="#c87a34" stroke={INK} strokeWidth={2.6} /><ellipse cx={-3} cy={-5} rx={15} ry={7} fill="#f0b562" /><path d="M-11,-2 Q0,-11 12,-3" fill="none" stroke="#8a4a1c" strokeWidth={2.2} /></g> },
   rag: {
     slot: 'handA', tip: 24,
     art: <g transform="translate(0 12)"><path d="M-14,-6 Q-30,14 -22,40 Q-10,30 0,48 Q10,32 24,38 Q28,14 13,-6 Q0,-14 -14,-6Z" fill="#cdbfa6" stroke={INK} strokeWidth={2.4} /><path d="M4,-10 Q8,16 2,46 Q12,32 24,38 Q28,14 13,-6Z" fill="#8d8069" /><path d="M-10,8 q8,-8 16,0 q4,10 -6,13 q-12,0 -10,-13Z" fill="#0c0709" /><path d="M-8,9 q6,-5 11,0" stroke="#ff6a2a" strokeWidth={1.8} fill="none" /></g>,

@@ -173,3 +173,14 @@ export function okir(ctx: Ctx, x: number, y: number, angle: number, size: number
 /** Each scroll is cut once at this size and stamped from then on. */
 const SCROLL = 256;
 const scrolls = new Map<string, HTMLCanvasElement>();
+
+/** The smith's tongs, pivot at the origin, jaws to the right: in the air, on the anvil and on the floor. */
+export function tongsArt(c: Ctx, k = 1) {
+  c.save(); c.scale(k, k); c.lineJoin = 'round';
+  for (const s of [1, -1]) {
+    poly(c, [[-150, 10 * s], [-6, -7 * s], [64, 20 * s], [112, 22 * s], [128, 4 * s], [116, 2 * s], [104, 11 * s], [66, 9 * s], [6, -16 * s], [-150, 0]], s > 0 ? '#5d6474' : '#98a0b2');
+    c.strokeStyle = '#070406'; c.lineWidth = 5; c.stroke();
+  }
+  c.beginPath(); c.arc(0, -2, 10, 0, Math.PI * 2); c.fillStyle = '#d9c08a'; c.fill(); c.lineWidth = 4; c.stroke();
+  c.restore();
+}

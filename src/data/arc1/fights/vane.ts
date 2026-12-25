@@ -49,11 +49,11 @@ export const titanClash = moves([
   {
     grade: 'cold', ...lens('extreme_closeup', 940, { view: -20, y: 235, zoom: 1.9 }),
     cast: [vane(940, { pose: 'loom', expression: 'smirk', turn: -0.6 })],
-    line: say('a1e4_s01_vane_02', 'vane', 'cavern', 'Savoring it. He has put out greater fires than this.', 'Pinapatay ng bakal ko ang lahat ng mahika, matanda.', 'My iron kills all magic, old man.', { at: 200 }),
+    line: say('a1e4_s01_vane_02', 'vane', 'cavern', 'Savoring it. He has put out greater fires than this.', 'Pinapatay ng Null-Iron ang mahika ng apoy, matanda!', 'Null-Iron kills the magic of fire, old man!', { at: 200 }),
   },
   {
     ...SOLAR, ...lens('extreme_closeup', 640, { view: 30, y: 230, zoom: 2 }), cast: [daki(640, { expression: 'smirk', turn: 0.6 })],
-    line: say('a1e4_s01_daki_03', 'daki', 'cavern', 'A craftsman correcting an amateur. Dry, almost kind.', 'Hindi ito mahika. Abo ito ng bulkan. At mainit pa.', 'This is not magic. This is volcano ash. And it is still hot.', { as: DAKILA, at: 250 }),
+    line: say('a1e4_s01_daki_03', 'daki', 'cavern', 'A craftsman correcting an amateur. Dry, almost kind.', 'Hindi na mahika ang Abong-Araw kapag nakalabas na, hangal! Purong baga na ito ng bulkan!', 'Once released, Solar Ash is no longer magic, you fool! It is the pure ember of a volcano!', { as: DAKILA, at: 250 }),
     cues: [{ at: 1400, sfx: 'crackle', vfx: { type: 'solar', at: 'daki.chest', dur: 3500, amount: 1.6 } }],
   },
   // The flames were never the weapon. The rock inside them was.
@@ -84,9 +84,9 @@ export const titanClash = moves([
 // ------------------------------------------------------------ Phase 2: the claw against the light
 export const beastAndKidlat = moves([
   {
-    duration: 4700, grade: 'crimson', ambience: 'silence', ...lens('low_angle_hero', 780, { view: 14, sweep: [-10, 6], y: 330, zoom: 1.4, to: { x: 720, y: 420, zoom: 1.14 }, dur: 2600, ease: 'inOut' }),
+    duration: 7500, grade: 'crimson', ambience: 'silence', ...lens('low_angle_hero', 780, { view: 14, sweep: [-10, 6], y: 330, zoom: 1.4, to: { x: 720, y: 420, zoom: 1.14 }, dur: 2600, ease: 'inOut' }),
     cast: [vane(800, { graft: 0.45, expression: 'pain', pose: 'channel', turn: -0.4, tremble: 3, eyeGlow: VIOLET, keys: [{ at: 1500, graft: 1.35, pose: 'slashAcross', expression: 'shout', dur: 260, ease: 'over' }, { at: 1900, graft: 1.2, dur: 500 }, { at: 2700, pose: 'loom', expression: 'angry', dur: 700 }] })],
-    line: say('a1e4_s01_vane_03', 'vane', 'cavern', 'Pain becoming pleasure becoming a growl.', 'Tingnan mo, Heneral. Ganito ang tunay na pagbabayad.', 'Look well, General. This is what paying truly means.', { at: 1900 }),
+    line: say('a1e4_s01_vane_03', 'vane', 'cavern', 'Pain becoming pleasure becoming a growl.', 'Kung gayon, tikman mo ang tunay na pangil ng Puting Kaliskis, Dakila!', 'Then taste the true fang of the Pale Scale, Dakila!', { at: 1900 }),
     cues: [
       { at: 200, sfx: ['heartbeat', 'clash'], vfx: { type: 'shards', at: 'vane.hand', amount: 0.6, color: '223,227,234' } }, { at: 700, sfx: 'crackle' }, { at: 1100, sfx: 'heartbeat', tremor: { dur: 500, power: 0.5 } },
       { at: 1500, sfx: ['roar', 'shatter'], flash: 'invert', hitStop: 170, shake: 'cataclysm', vfx: [{ type: 'shards', at: 'vane.hand', amount: 1.8, color: '180,107,255' }, { type: 'mud', at: [640, 520], amount: 1.4 }] },
@@ -126,7 +126,7 @@ export const beastAndKidlat = moves([
       daki(700, { pose: 'slamUp', expression: 'closed', turn: 0.1, keys: [{ at: 1500, opacity: 0, dur: 1 }] }),
       daki(700, { key: 'dakiKidlat', props: AXES, pose: 'slamUp', expression: 'cold', turn: 0.4, eyeGlow: '#ffffff', opacity: 0, keys: [{ at: 1500, opacity: 1, dur: 1 }, { at: 2300, pose: 'command', expression: 'shout', dur: 260, ease: 'snap' }] }),
     ],
-    line: say('a1e4_s01_daki_04', 'daki', 'cavern', 'Spoken like a prayer he swore never to say again, then lifted into a command.', 'Patawarin mo ako, mahal ko. Isa pa. Panday-Kidlat!', 'Forgive me, my love. Once more. Plasma Forging!', { as: DAKILA, at: 200 }),
+    line: say('a1e4_s01_daki_04', 'daki', 'cavern', 'A war-hall chant. The name of an art nobody living can do.', 'Sining ng Pantas... Plasma Forging! Talim mula sa purong liwanag at init!', 'Art of the Sages... Plasma Forging! A blade of pure light and heat!', { as: DAKILA, at: 200 }),
     cues: [
       { at: 300, sfx: 'hum', vfx: { type: 'drain', at: 'daki.head', dur: 1200, amount: 2, color: '255,240,190' } },
       { at: 1100, sfx: 'anvil', vfx: { type: 'goldSparks', at: 'daki.tip', amount: 1.4 } },
@@ -176,12 +176,12 @@ export const beastAndKidlat = moves([
 // ------------------------------------------------------------ Phase 3: the stroke that does not come down
 export const lungFailure = moves([
   {
-    duration: 4300, ambience: 'silence', backdrop: { pillar: STUMP_B }, ...lens('low_angle_hero', 660, { view: -10, y: 380, zoom: 1.22, to: { y: 400, zoom: 1.5 }, ease: 'inOut' }),
+    duration: 9000, ambience: 'silence', backdrop: { pillar: STUMP_B }, ...lens('low_angle_hero', 660, { view: -10, y: 380, zoom: 1.22, to: { y: 400, zoom: 1.5 }, ease: 'inOut' }),
     cast: [
       daki(640, { props: AXES, pose: 'slamUp', turn: 0.6, eyeGlow: '#ffffff', keys: [{ at: 620, falter: 0.55, expression: 'pain', dur: 160, ease: 'snap' }, { at: 820, falter: 0.3, dur: 200 }, { at: 1000, opacity: 0, dur: 1 }] }),
       daki(640, { key: 'dakiSpent', props: ['general', 'solarHammerB'], pose: 'cough', expression: 'pain', turn: -0.2, eyeGlow: undefined, falter: 0.5, opacity: 0, keys: [{ at: 1000, opacity: 1, dur: 1 }, { at: 1050, falter: 0.8, dur: 220, ease: 'snap' }, { at: 1500, falter: 1, dur: 700 }] }),
     ],
-    line: say('a1e4_s01_daki_02', 'daki', 'cavern', 'The body betrays him. A dry, stony cough, then a whisper of disbelief.', 'Hindi... hindi pa ngayon...', 'No... not yet...', { as: DAKILA, at: 1900 }),
+    line: say('a1e4_s01_daki_02', 'daki', 'whisper_mind', 'The body betrays him. Disbelief, then understanding.', 'Sumpa... ang baga ko... tuluyan nang naging bato dahil sa Abong-Araw...', 'Curse it... my lungs... Solar Ash has turned them wholly to stone...', { as: DAKILA, at: 1900, style: 'thought' }),
     cues: [
       { at: 620, sfx: 'cough', shake: 0.3, vfx: [{ type: 'ashBurst', at: 'daki.head', amount: 1.4 }, { type: 'mud', at: 'daki.head', amount: 0.4 }] }, { at: 1000, sfx: 'quench', gain: 0.5, vfx: { type: 'ring', at: 'dakiSpent.chest', amount: 0.6, color: '120,110,110' } },
       { at: 1300, sfx: 'cough', vfx: [{ type: 'ashBurst', at: 'dakiSpent.head', amount: 1.1 }, { type: 'mud', at: 'dakiSpent.head', amount: 0.3 }] }, { at: 1700, sfx: 'step', shake: 0.4, vfx: { type: 'dust', at: [640, 845], amount: 0.8 } }, { at: 2700, sfx: 'heartbeat' }, { at: 3500, sfx: 'heartbeat' },
@@ -218,9 +218,9 @@ export const lungFailure = moves([
     ],
   },
   {
-    duration: 3300, backdrop: { runes: 1 }, grade: 'cold', ...lens('dutch_combat', 960, { view: 34, y: 370, zoom: 1.36, to: { zoom: 1.5 } }),
+    duration: 7400, backdrop: { runes: 1 }, grade: 'cold', ...lens('dutch_combat', 960, { view: 34, y: 370, zoom: 1.36, to: { zoom: 1.5 } }),
     cast: [beast(980, { pose: 'slashUp', turn: -0.7, tremble: 4, keys: [{ at: 300, pose: 'recoil', expression: 'pain', graft: 1.4, dur: 300 }, { at: 1000, graft: 0.8, dur: 260, ease: 'over' }, { at: 1500, expression: 'shout', graft: 1.3, dur: 220 }, { at: 2200, graft: 0.6, pose: 'crossB', dur: 700 }] })],
-    line: say('a1e4_s02_vane_01', 'vane', 'cavern', 'Agony and outrage. The stolen souls in his arm are answering her.', 'Ang mga kaluluwa... tumatahan sila sa kaniya!', 'The souls... they grow quiet for her!', { at: 500 }),
+    line: say('a1e4_s02_vane_01', 'vane', 'cavern', 'Agony and outrage. The stolen souls in his arm are answering her.', 'Ang batang iyan... isang Mang-aawit ng Kaluluwa?! Pinatatahan niya ang halimaw sa braso ko!', 'That child... a Soul-Singer?! She is lulling the beast in my arm!', { at: 500 }),
     cues: [{ at: 100, sfx: ['choir', 'roar'], gain: 0.7, tremor: { dur: 2800, power: 0.4 }, vfx: { type: 'choir', at: 'vane.hand', dur: 2800, amount: 0.5, color: '200,150,255' } }, { at: 1000, sfx: 'crackle', vfx: { type: 'shards', at: 'vane.hand', amount: 0.6, color: '180,107,255' } }, { at: 2200, sfx: 'shatter', gain: 0.6, vfx: { type: 'shards', at: 'vane.hand', amount: 0.7, color: '210,190,255' } }],
   },
   // The opening. An old man's heel, and everything above it turning.
@@ -244,9 +244,9 @@ export const lungFailure = moves([
 // ------------------------------------------------------------ Phase 4: the old lion does not fall down
 export const lionsSacrifice = moves([
   kinetic({
-    duration: 2400, grade: 'crimson', ...lens('extreme_closeup', 1000, { view: 20, y: 300, zoom: 1.55, rot: -2, to: { zoom: 1.75, rot: 3 } }),
+    duration: 5300, grade: 'crimson', ...lens('extreme_closeup', 1000, { view: 20, y: 300, zoom: 1.55, rot: -2, to: { zoom: 1.75, rot: 3 } }),
     cast: [vane(1000, { graft: undefined, props: SHORN, pose: 'recoil', expression: 'shout', turn: -0.4, tremble: 5, keys: [{ at: 1300, pose: 'crossB', expression: 'angry', dur: 400 }] })],
-    line: say('a1e4_s02_vane_02', 'vane', 'cavern', 'A scream first. The words come out of the end of it.', 'Aaagh! Papatayin kita!', 'Aaagh! I will kill you!', { at: 150 }),
+    line: say('a1e4_s02_vane_02', 'vane', 'cavern', 'A scream first. The words come out of the end of it.', 'GYAAAH!! ANG BRASO KO! Mamatay ka kasama ng braso ko, Dakila!!', 'GYAAAH!! MY ARM! Die together with my arm, Dakila!!', { at: 150 }),
     cues: [{ at: 0, sfx: 'roar', shake: 'heavy', vfx: [{ type: 'shadowSparks', at: 'vane.hand', amount: 1.6 }, { type: 'mud', at: [900, 420], amount: 0.8 }] }],
   }),
   // One arm and no balance. Every swing nearly takes him off his own feet.
@@ -264,7 +264,7 @@ export const lionsSacrifice = moves([
   {
     duration: 3000, ambience: 'silence', ...lens('extreme_closeup', 700, { view: -130, y: 320, zoom: 1.3, to: { y: 262, zoom: 2.05 }, dur: 280, ease: 'snap' }),
     cast: [actor('kaelen', 700, { props: ['brand'], pose: 'reach', expression: 'shout', turn: 0.7, tremble: 2 })],
-    line: say('a1e4_s02_kaelen_01', 'kaelen', 'cavern', 'The word every son has. No technique.', 'AMA!', 'FATHER!', { at: 300 }),
+    line: say('a1e4_s02_kaelen_01', 'kaelen', 'cavern', 'The word every son has. No technique.', 'AMAAAAA!!', 'FATHEEER!!', { at: 300 }),
     cues: [{ at: 0, sfx: 'whoosh' }, { at: 300, shake: 0.4 }],
   },
   // He closes both hands around the shaft, and the shaft begins to glow.
@@ -274,7 +274,7 @@ export const lionsSacrifice = moves([
       daki(690, { props: ['general', 'impaled'], pose: 'crouch', expression: 'pain', turn: 0.7, tremble: 1.5, falter: 0.3, keys: [{ at: 500, pose: 'channel', expression: 'angry', falter: 0, dur: 900 }] }),
       vane(1050, { graft: undefined, props: ['severed'], pose: 'crossB', tremble: 2, keys: [{ at: 1700, expression: 'shock' }, { at: 2600, turn: -0.3, dur: 300 }] }),
     ],
-    line: say('a1e4_s02_daki_02', 'daki', 'cavern', 'Through blood and ash, very low, with a smile in it. He is not finished.', 'Nahuli na kita. Hindi pa ako tapos.', 'I have you now. I am not finished.', { as: DAKILA, at: 500 }),
+    line: say('a1e4_s02_daki_02', 'daki', 'cavern', 'Through blood and ash, very low, with a smile in it.', 'Huli ka sa patibong ko, Vane... sa akala mo ba ay bibitiwan kita?!', 'You are caught in my trap, Vane... did you think I would let you go?!', { as: DAKILA, at: 500 }),
     cues: [{ at: 300, sfx: 'step', shake: 0.3 }, { at: 1000, sfx: 'ignite', gain: 0.7, vfx: [{ type: 'fire', at: [780, 470], dur: 4200, amount: 1.4, color: '255,206,110' }, { type: 'solar', at: [760, 500], dur: 4200, amount: 1.6 }] }, { at: 2300, sfx: 'quench', gain: 0.7, vfx: { type: 'drips', at: [830, 470], amount: 1, color: '255,170,70' } }],
   },
   kinetic({

@@ -1,215 +1,189 @@
-import type { Beat, Episode } from '../../types/episode';
-import { kinetic } from '../combat';
-import { actor, deep, lens, say, shoulder, staged } from '../shots';
-import { championDuel } from './fights/champion';
-import { GOLD, NOON, armed, dayaw, glitch, kaelen, lostMemory, mayari, tala, zephyr } from './kit';
+import type { Beat, Episode, PropId } from '../../types/episode';
+import { bout } from '../bout';
+import { power, teller } from '../tell';
+import { CAST2 } from './cast';
+import { DAWN, MOON, NOON } from './kit';
+import { TEXT } from './script';
+import { angSuklay, sandalingMalinaw, saPalihan } from './more';
 
-const BOX = { backdrop: { stands: true } } satisfies Partial<Beat>;
-const ROOF = { backdrop: { rampart: true } } satisfies Partial<Beat>;
-const CRACKED = { backdrop: { fracture: 1 } } satisfies Partial<Beat>;
-const keeper = (x: number, rest: Parameters<typeof mayari>[1] = {}) => mayari(x, { props: ['tide'], ...rest });
-const sniper = (x: number, rest: Parameters<typeof mayari>[1] = {}) => actor('assassin', x, { props: ['crossbow'], expression: 'cold', turn: 0.8, ...rest });
-const spent = ['notes', 'bagaEclipse', 'brandLit'] as const;
+const { line: L, act: A, see: I, run: R, now: N, scene, words: W, pages: P, aside } = teller('a2e10', TEXT, CAST2);
+const K: PropId[] = ['wristRibbon', 'bagaBack', 'hiltRing']; const ARMED: PropId[] = ['wristRibbon', 'baga', 'hiltRing']; const T: PropId[] = ['chakram', 'uncloaked']; const T2: PropId[] = ['chakram', 'chakramA', 'uncloaked']; const Z: PropId[] = ['bowBack']; const BOW: PropId[] = ['bow'];
+const ARENA: Partial<Beat> = { ambience: 'arena', light: { rim: NOON, side: 1, brightness: 1.04 } };
+const PIT: Partial<Beat> = { locationId: 'five_crowns_colosseum', backdrop: { id: 'five_crowns_colosseum', stands: true }, light: { rim: NOON, side: 1, brightness: 1 } };
+
+/** The alley. Two boys back to back, and three killers who were told there would be one. */
+const alley = bout('Kaelen and the Wind-Assassin', { who: 'kaelen', props: ARMED, rim: MOON, trail: 'eclipse', reach: 330 }, { who: 'assassin', props: [], rim: '#8ff0dc', trail: 'frost', reach: 230 }, { x: [420, 1160], stage: { ambience: 'river', grade: 'cold', light: { rim: MOON, side: -1, brightness: 0.96 } } });
+/** Brother and sister. She is fighting for him. He does not know who she is. */
+const siblings = bout('Tala vs. Dayaw', { who: 'tala', props: T2, rim: '#ff9a6a', trail: 'solar', reach: 235 }, { who: 'dayaw', props: ['lance'], rim: '#9adf5a', trail: 'fire', reach: 380 }, { x: [380, 1240], stage: ARENA });
+/** Two friends, putting on a very good show. */
+const show = bout('Mayari vs. Zephyr', { who: 'mayari', props: ['tide'], rim: '#8fc4ff', trail: 'frost', reach: 300 }, { who: 'zephyr', props: BOW, rim: '#9ff0dc', trail: 'frost', reach: 250 }, { x: [400, 1220], stage: ARENA });
+/** The last match. Only one of them is there to win a crown, and it is not him any more. */
+const finals = bout('Mayari vs. Dayaw', { who: 'mayari', props: ['tide'], rim: '#8fc4ff', trail: 'frost', reach: 300 }, { who: 'dayaw', props: ['lance'], rim: '#9adf5a', trail: 'fire', reach: 380 }, { x: [360, 1260], stage: { ...ARENA, light: { rim: '#ff8a5a', side: 1, brightness: 0.98 } } });
 
 export const episode10: Episode = {
-  id: 'arc2-ep10',
-  number: 10,
-  title: { tl: 'Ang Paligsahan ng Limang Korona', en: 'The Contest of Five Crowns' },
+  id: 'arc2-ep10', number: 10,
+  title: { tl: 'Ang Tinik sa Dugo ng Araw', en: 'The Thorn in the Blood of the Sun' },
   synopsis: {
-    tl: 'Apatnapung libong saksi, isang sibat na apoy, at isang panday na ayaw nang magbayad ng alaala. Hanggang sa may dalawang palasong lumipad.',
-    en: 'Forty thousand witnesses, a lance of fire, and a smith who refuses to pay in memory. Until two bolts are in the air.',
+    tl: 'Isang nawawalang prinsipe sa ilalim ng ilaw ng lansangan, dalawang magkapatid sa magkabilang dulo ng talim, at isang huling laban na hindi na laro.',
+    en: 'A lost prince under a street lamp, a brother and sister at opposite ends of a blade, and a final match that is no longer a game.',
   },
-  endCard: { kicker: { tl: 'Itutuloy sa Episode 11', en: 'To be continued in Episode 11:' }, tl: 'Sa Ilalim ng mga Ulap', en: 'Beneath the Clouds', baybayin: 'ᜁᜎᜎᜒᜋ᜔' },
+  endCard: { kicker: { tl: 'Itutuloy sa Episode 11', en: 'To be continued in Episode 11:' }, tl: 'Ang mga Pakpak ng Bagyo', en: 'The Wings of the Storm', baybayin: 'ᜊᜄ᜔ᜌᜓ' },
   scenes: [
-    // ------------------------------------------------------------------ 1
-    {
-      id: 'limang-korona',
-      title: { tl: 'Limang Korona', en: 'Five Crowns' },
-      card: { tl: 'Ang Kolosyum ng Limang Korona, Tanghali', en: 'The Colosseum of Five Crowns, Noon', baybayin: 'ᜎᜒᜋ' },
-      backdrop: { id: 'five_crowns_colosseum' },
-      ambience: 'arena',
-      ambient: ['motes'],
-      light: { rim: NOON, side: 1, brightness: 1.06 },
-      beats: staged('five_crowns_colosseum', [
-        {
-          duration: 7800, ...lens('wide_establishing', 800, { y: 380, zoom: 1.12, to: { y: 450, zoom: 1.0 }, ease: 'inOut', sweep: [-70, 40] }),
-          line: say('a2e7_s01_narrator_01', null, 'open_sky', 'Ceremonial, and tired of ceremony. He has watched too many of these.', 'Tuwing ikalimang taon, nagkikita ang limang korona para ipagdiwang ang kapayapaan. At para sukatin kung sino ang unang babasag nito.', 'Every fifth year the five crowns meet to celebrate the peace. And to judge which of them will be the first to break it.', { at: 700 }),
-          cues: [{ at: 100, sfx: 'gong' }, { at: 700, sfx: 'kulintang' }, { at: 2200, sfx: 'crowd', gain: 0.8 }],
-        },
-        {
-          duration: 3400, ...BOX, ...lens('high_angle_overlook', 800, { view: -20, y: 470, zoom: 1.02, to: { zoom: 1.12 } }),
-          cast: [
-            actor('envoyEarth', 380, { ...deep('high_angle_overlook', 0.9), turn: 0.4, expression: 'neutral' }), actor('envoyNature', 600, { ...deep('high_angle_overlook', 0.9), turn: 0.2, expression: 'neutral' }),
-            dayaw(860, { ...deep('high_angle_overlook', 0.94), turn: -0.2, expression: 'smirk', pose: 'crossed' }), actor('attendant', 1290, { ...deep('high_angle_overlook', 0.86), turn: -0.4, pose: 'tray', props: ['tray'] }),
-          ],
-          cues: [{ at: 300, sfx: 'crowd', gain: 0.9 }, { at: 1700, sfx: 'kulintang', gain: 0.8 }],
-        },
-        {
-          ...BOX, ...lens('medium_two_shot', 800, { view: 14 }),
-          cast: [mayari(980, { expression: 'neutral', turn: -0.4, look: 0.4 }), tala(620, { expression: 'neutral', turn: 0.5 })],
-          line: say('a2e7_s01_mayari_01', 'mayari', 'open_sky', 'Lips barely moving, eyes on the arena. A plan with no second draft.', 'Pagkatapos ng unang laban, patataasin ko ang Salamin. Makikita nilang lahat ang ginawa natin.', 'After the first bout I will raise the Mirror. All of them will see what we did.', { at: 400 }),
-        },
-        {
-          duration: 6600, ...BOX, ...lens('low_angle_hero', 800, { view: -26, y: 400, zoom: 1.16, to: { y: 350, zoom: 1.38 }, ease: 'inOut' }),
-          cast: [dayaw(800, { expression: 'smirk', turn: 0.2, pose: 'rest', keys: [{ at: 500, pose: 'sing', dur: 600 }, { at: 3600, pose: 'point', turn: -0.6, dur: 300, ease: 'snap' }] })],
-          line: say('a2e7_s01_dayaw_01', 'dayaw', 'open_sky', 'A herald\'s projection. The law is ancient; the malice is fresh.', 'Sa bisa ng Batas ng Apoy, hinahamon ko ang pandayang lumunok ng ningas ko! Haharap siya sa Lakan ng Imperyo!', 'By the Law of Flame, I challenge the smith who swallowed my fire! He will face the Champion of the Empire!', { at: 600 }),
-          cues: [{ at: 3700, sfx: 'gong', shake: 'light' }, { at: 4600, sfx: 'crowd', gain: 0.9 }],
-        },
-        {
-          ...BOX, ...lens('extreme_closeup', 760, { view: 10 }),
-          cast: [tala(760, { expression: 'angry', turn: 0.6 })],
-          line: say('a2e7_s01_tala_01', 'tala', 'open_sky', 'Furious whisper. She knows exactly how this trap is built.', 'Bitag iyan. Gusto niyang makita ng lahat ang eklipse. Tumanggi ka.', 'It is a trap. He wants everyone to see the eclipse. Refuse.', { at: 300 }),
-        },
-        {
-          ...lens('over_shoulder_right', 780, { view: 40 }),
-          cast: [kaelen(660, { expression: 'cold', turn: 0.4, keys: [{ at: 1800, pose: 'reachUp', dur: 500 }] }), shoulder('tala', 'right')],
-          line: say('a2e7_s01_kaelen_01', 'kaelen', 'open_sky', 'Tightening a wrap with his teeth. Workmanlike, almost cheerful.', 'Kung gayon, hindi ko ipapakita. Bakal lang ang dadalhin ko.', 'Then I won\'t show them. I will bring nothing but steel.', { at: 400 }),
-        },
-        // The gate opens on something the size of a gate.
-        {
-          duration: 5400, ...lens('low_angle_hero', 820, { view: 20, y: 470, zoom: 1.2, to: { x: 860, y: 420, zoom: 1.06 }, ease: 'inOut' }),
-          cast: [armed(480, { pose: 'guard', turn: 0.8, expression: 'cold' }), actor('champion', 1140, { props: ['lance'], y: 925, pose: 'loom', turn: -0.7, expression: 'cold' })],
-          line: say('a2e7_s01_champion_01', 'champion', 'open_sky', 'A formal salute, deep and slow. He respects the ring, if not the match.', 'Ako si Raha Silab. Wala pang nakatayo rito pagkatapos ko.', 'I am Raha Silab. No one has been left standing here after me.', { at: 700 }),
-          cues: [{ at: 300, sfx: 'step', shake: 'light' }, { at: 900, sfx: 'ignite', gain: 0.7, vfx: { type: 'fire', at: 'champion.tip', dur: 4400, amount: 1.4 } }, { at: 4400, sfx: 'gong' }],
-        },
-      ]),
-    },
-    // ------------------------------------------------------------------ 2
-    {
-      id: 'ang-tunggalian',
-      title: { tl: 'Ang Tunggalian', en: 'The Exhibition' },
-      backdrop: { id: 'five_crowns_colosseum' },
-      ambience: 'arena',
-      ambient: ['motes'],
-      light: { rim: NOON, side: 1, brightness: 1.05 },
-      beats: staged('five_crowns_colosseum', championDuel),
-    },
-    // ------------------------------------------------------------------ 3
-    {
-      id: 'dalawang-palaso',
-      title: { tl: 'Dalawang Palaso', en: 'Two Bolts' },
-      backdrop: { id: 'five_crowns_colosseum', fracture: 1 },
-      ambience: 'arena',
-      ambient: ['motes'],
-      light: { rim: NOON, side: 1, brightness: 1.04 },
-      beats: staged('five_crowns_colosseum', [
-        // She walks out of the royal box and onto the sand, and the water comes with her.
-        {
-          duration: 8000, ...CRACKED, ...lens('high_angle_overlook', 800, { view: -40, y: 440, zoom: 1.04, to: { zoom: 1.24, y: 420 }, ease: 'inOut' }),
-          cast: [
-            keeper(1240, { ...deep('high_angle_overlook', 0.8), turn: -0.4, expression: 'cold', keys: [{ at: 0, x: 900, move: 'walk', dur: 2400 }, { at: 2700, pose: 'sing', turn: 0, dur: 800 }] }),
-            armed(520, { ...deep('high_angle_overlook', 0.84), turn: 0.6, expression: 'neutral', pose: 'loom' }), tala(320, { ...deep('high_angle_overlook', 0.8), turn: 0.6, expression: 'neutral' }),
-          ],
-          line: say('a2e7_s03_mayari_02', 'mayari', 'open_sky', 'A princess\'s public voice, carrying to the highest row. Under it, her heart is hammering.', 'Mga Hari ng Limang Korona! May utang tayong apat na raang taon nang itinatago. Ngayon, ipapakita ko.', 'Kings of the Five Crowns! There is a debt we have hidden for four hundred years. Today, I will show it.', { at: 1700 }),
-          cues: [{ at: 600, sfx: 'crowd', gain: 0.7 }, { at: 2900, sfx: 'splash', gain: 0.7, vfx: [{ type: 'tide', at: 'mayari.hand', to: [760, 330], dur: 2400, amount: 0.6 }, { type: 'tide', at: 'mayari.handB', to: [1100, 330], dur: 2600, amount: 0.6 }] }],
-        },
-        {
-          duration: 3600, ...BOX, ...lens('extreme_closeup', 760, { view: -16, y: 300, zoom: 2.0, to: { zoom: 2.4, y: 280 }, ease: 'inOut' }),
-          cast: [dayaw(760, { pose: 'crossed', expression: 'shock', turn: 0.4, keys: [{ at: 700, expression: 'angry' }, { at: 1500, expression: 'cold', dur: 300 }, { at: 2000, look: -0.8 }] })],
-          line: say('a2e7_s02_dayaw_01', 'dayaw', 'open_sky', 'Two words to nobody in the box. The smile comes back on.', 'Ngayon na.', 'Now.', { at: 1600 }),
-          cues: [{ at: 1600, sfx: 'glint' }],
-        },
-        {
-          combat: true, duration: 1700, ...ROOF, ambience: 'silence', ...lens('over_shoulder_left', 800, { view: 0, y: 420, zoom: 1.12, to: { x: 860, zoom: 1.26 }, ease: 'inOut' }),
-          cast: [sniper(760, { pose: 'aimDown' })],
-          cues: [{ at: 300, sfx: 'click', gain: 0.8 }, { at: 700, sfx: 'click', gain: 0.8 }, { at: 1100, sfx: 'heartbeat' }],
-        },
-        { combat: true, duration: 1700, insert: { id: 'bolt-sight' }, ambience: 'silence', cues: [{ at: 300, sfx: 'heartbeat' }, { at: 1560, sfx: 'bow', shake: 'light', flash: 'invert' }] },
-        // One man in forty thousand was looking up.
-        kinetic({
-          duration: 2000, ...ROOF, ...lens('dutch_combat', 860, { view: 26, y: 460, zoom: 1.12, rot: -6, to: { x: 880, y: 390, zoom: 1.32, rot: 4 }, dur: 1100, ease: 'snap' }),
-          cast: [zephyr(420, { props: ['bow'], pose: 'dash_lean_blur', expression: 'cold', turn: 0.8, keys: [{ at: 0, x: 840, leap: 220, move: 'hop', dur: 620, ease: 'linear', pose: 'midair_acrobatic' }, { at: 640, pose: 'draw', dur: 240, ease: 'snap' }, { at: 1380, pose: 'loose', dur: 60, ease: 'linear' }] })],
-          cues: [{ at: 0, sfx: 'whoosh' }, { at: 640, sfx: 'step', shake: 'light', vfx: { type: 'gale', at: [900, 380], angle: -14, dur: 1100, amount: 0.8 } }, { at: 1400, sfx: ['bow', 'gale'], shake: 'light', vfx: [{ type: 'bolt', at: [980, 360], to: [1900, 130], dur: 460 }, { type: 'speedlines', dur: 420, angle: -14 }] }],
-        }),
-        { combat: true, duration: 1700, cameraAngle: 'z_depth_rush', insert: { id: 'bolt-split' }, cues: [{ at: 0, sfx: 'gale' }, { at: 760, sfx: ['clash', 'shatter'], flash: 'invert', hitStop: 130, shake: 'heavy' }] },
-        // There were always going to be two.
-        {
-          combat: true, duration: 2600, ...ROOF, ...lens('low_angle_hero', 840, { view: -20, y: 400, zoom: 1.2, to: { y: 375, zoom: 1.36 } }),
-          cast: [zephyr(840, { props: ['bow'], pose: 'reach', expression: 'shout', turn: 0.6 })],
-          line: say('a2e7_s02_zephyr_01', 'zephyr', 'open_sky', 'All the laziness gone. Screaming across a stadium.', 'May isa pa! Kaelen, ang prinsesa!', 'There\'s another! Kaelen, the princess!', { at: 150 }),
-          cues: [{ at: 1500, sfx: 'bow', gain: 0.8 }],
-        },
-        // A hand's breadth from her throat, and slower than anything has ever moved.
-        {
-          duration: 2600, ambience: 'silence', grade: 'cold', ...CRACKED, ...lens('z_depth_rush', 860, { view: -40, y: 300, zoom: 1.7, to: { zoom: 1.95, x: 880 } }),
-          cast: [keeper(960, { expression: 'neutral', turn: -0.5, pose: 'sing', keys: [{ at: 1100, expression: 'shock', dur: 400 }] })],
-          cues: [{ at: 0, sfx: 'heartbeat', vfx: { type: 'bolt', at: [300, 80], to: [890, 300], dur: 2900, color: '176,120,255' } }, { at: 1100, sfx: 'heartbeat' }, { at: 2000, sfx: 'heartbeat' }],
-        },
-        {
-          duration: 4300, ambience: 'silence', ...CRACKED, ...lens('extreme_closeup', 760, { view: 30, zoom: 2.0, to: { zoom: 2.5 }, ease: 'inOut' }),
-          cast: [armed(760, { props: ['notes', 'baga', 'brandLit'], expression: 'shock', turn: 0.7, look: 0.7, keys: [{ at: 1000, expression: 'closed', turn: 0, look: 0, dur: 400 }] })],
-          line: say('a2e7_s02_kaelen_06', 'kaelen', 'whisper_mind', 'No time to grieve it properly. He chooses, and says goodbye in the same breath.', 'Kunin mo na. Bilisan mo lang.', 'Take it, then. Only be quick.', { style: 'thought', at: 1200 }),
-          cues: [{ at: 200, sfx: 'heartbeat' }, { at: 1100, sfx: 'hum' }, glitch(3300)],
-        },
-        // The price: what morning looked like, in the only place he ever called home.
-        lostMemory({
-          backdrop: { id: 'bantay_bato_ridge_cairn' }, hold: 5000, burn: 2200,
-          stage: { locationId: 'bantay_bato_ridge_cairn', ...lens('wide_establishing', 800, { view: 20, y: 440, zoom: 1.1, to: { zoom: 1.24 } }), ambient: ['motes'], grade: 'gold' },
-          camera: lens('wide_establishing', 800).camera,
-          cast: [actor('daki', 980, { expression: 'warm', turn: -0.5, keys: [{ at: 900, pose: 'reach', dur: 700 }] }), actor('kaelenKid', 660, { expression: 'closed', turn: 0.5, keys: [{ at: 1500, expression: 'warm', pose: 'reachUp', dur: 700 }] })],
-          line: say('a2e7_s02_daki_02', 'daki', 'open_sky', 'Low laughter in it, first light on his face. A thing he said every single morning.', 'Gising na, anak. Naunahan ka na naman ng araw.', 'Up you get, son. The sun has beaten you again.', { at: 700 }),
-        }),
-        // A pinch of eclipse, no bigger than a fist.
-        kinetic({
-          duration: 2700, ...CRACKED, ambience: 'silence', light: { rim: GOLD, side: -1, brightness: 0.92 },
-          ...lens('dutch_combat', 660, { view: -40, y: 380, zoom: 1.2, rot: -4, to: { x: 720, y: 390, zoom: 1.12, rot: 1 }, dur: 900, ease: 'snap' }),
-          cast: [
-            keeper(1090, { expression: 'shock', turn: -0.7, pose: 'recoil' }),
-            actor('kaelen', 120, { props: ['notes', 'bagaEclipse', 'brandLit', 'halo'], pose: 'dash_lean_blur', expression: 'shout', turn: 0.8, eyeGlow: '#ffcf5a', keys: [{ at: 0, x: 850, move: 'dash', dur: 420, ease: 'out' }, { at: 380, pose: 'parryL', turn: -0.6, dur: 100, ease: 'snap' }] }),
-          ],
-          cues: [
-            { at: 100, vfx: { type: 'bolt', at: [-60, 40], to: [640, 340], dur: 640, color: '176,120,255' } },
-            { at: 520, sfx: ['gravity', 'gong'], flash: 'invert', hitStop: 220, shake: 'heavy', vfx: { type: 'gravity', at: [650, 350], dur: 1500, amount: 1.1 } },
-            { at: 700, vfx: { type: 'rubble', at: [760, 850], dur: 900, amount: 1.4 } },
-            { at: 1550, sfx: ['bigHit', 'shatter'], flash: 'white', shake: 'cataclysm', vfx: [{ type: 'ring', at: [650, 350], amount: 2.4, color: '255,206,100' }, { type: 'shards', at: [650, 350], amount: 1.4 }] },
-          ],
-        }),
-        // It had to go somewhere. It went down.
-        kinetic({
-          duration: 2600, backdrop: { fracture: 2 }, light: { rim: GOLD, side: 1, brightness: 1 }, ...lens('high_angle_overlook', 800, { view: -40, y: 640, zoom: 1.5, to: { y: 480, zoom: 1.04, rot: 4 }, dur: 1500, ease: 'inOut' }),
-          cast: [
-            actor('kaelen', 780, { ...deep('high_angle_overlook', 0.8), props: [...spent], pose: 'slamDown', expression: 'pain', turn: 0.3, keys: [{ at: 1000, pose: 'kneel_exhausted', dur: 400 }] }), keeper(980, { ...deep('high_angle_overlook', 0.76), expression: 'shock', turn: -0.5, pose: 'recoil' }),
-            tala(420, { ...deep('high_angle_overlook', 0.76), expression: 'shout', turn: 0.8, pose: 'dash_lean_blur', keys: [{ at: 300, x: 640, move: 'dash', dur: 700 }, { at: 1000, pose: 'grab', dur: 300 }] }),
-          ],
-          cues: [{ at: 100, sfx: ['gravity', 'shatter'], flash: 'invert', hitStop: 110, shake: 'cataclysm', tremor: { dur: 2400, power: 0.7 }, vfx: [{ type: 'ring', at: [800, 700], amount: 2.6, color: '255,206,100' }, { type: 'debris', at: [800, 760], amount: 2.2 }] }, { at: 1200, sfx: ['crackle', 'rumble'] }, { at: 1500, sfx: 'crowd', gain: 1.1 }],
-        }),
-        {
-          duration: 5200, ...BOX, ...lens('low_angle_hero', 760, { view: -20, y: 380, zoom: 1.2, to: { zoom: 1.4 } }),
-          cast: [dayaw(760, { pose: 'point', expression: 'smirk', turn: -0.5 })],
-          line: say('a2e7_s03_dayaw_01', 'dayaw', 'open_sky', 'Horror performed for the crowd, triumph leaking through every seam.', 'Nakita ninyo! Eklipse! Buhay ang Ikaanim! Dakpin siya!', 'You all saw! Eclipse! The Sixth lives! Seize him!', { at: 300 }),
-          cues: [{ at: 200, sfx: 'crowd', gain: 1 }, { at: 200, tremor: { dur: 4800, power: 0.3 } }, { at: 3000, sfx: 'bell', gain: 0.7 }],
-        },
-        {
-          duration: 5400, ...lens('extreme_closeup', 760, { view: 30, zoom: 1.8, y: 300, to: { zoom: 1.95 } }), backdrop: { fracture: 2 }, ambience: 'silence',
-          cast: [
-            actor('kaelen', 860, { props: [...spent], expression: 'neutral', turn: -0.4, keys: [{ at: 2600, expression: 'sad' }] }),
-            tala(660, { expression: 'shock', turn: 0.6 }),
-          ],
-          line: say('a2e7_s03_tala_01', 'tala', 'open_sky', 'Hands on his face. She is asking because she already suspects.', 'Tumingin ka sa akin. Ano ang kinuha nila? Kaelen, ano ang kinuha?', 'Look at me. What did it take? Kaelen, what did it take?', { at: 500 }),
-          cues: [{ at: 200, sfx: 'rumble', gain: 0.6, tremor: { dur: 5000, power: 0.25 } }, { at: 4300, sfx: ['crackle', 'shatter'], gain: 0.7 }],
-        },
-        // The floor was only ever a lid.
-        kinetic({
-          duration: 3600, backdrop: { fracture: 3, crackAt: 200 }, ambience: 'dread', light: { rim: GOLD, side: 1, brightness: 0.98 }, ...lens('high_angle_overlook', 800, { view: -40, y: 560, zoom: 1.24, to: { y: 480, zoom: 1.02, rot: -7 }, dur: 2600, ease: 'inOut' }),
-          cast: [
-            actor('kaelen', 780, { ...deep('high_angle_overlook', 0.76), props: [...spent], pose: 'crouch', expression: 'shock', turn: 0.4, keys: [{ at: 900, pose: 'freefall', y: 1500, scale: 0.4, dur: 1700, ease: 'inOut', move: 'glide' }] }),
-            tala(620, { ...deep('high_angle_overlook', 0.74), pose: 'grab', expression: 'shout', turn: 0.8, keys: [{ at: 1000, pose: 'freefall', y: 1460, scale: 0.4, dur: 1700, ease: 'inOut', move: 'glide' }] }),
-            keeper(1000, { ...deep('high_angle_overlook', 0.74), pose: 'recoil', expression: 'shock', turn: -0.6, keys: [{ at: 1200, pose: 'freefall', y: 1480, scale: 0.4, dur: 1700, ease: 'inOut', move: 'glide' }] }),
-            zephyr(1500, { ...deep('high_angle_overlook', 0.74), y: 100, props: ['bow'], pose: 'dive', expression: 'shout', turn: -0.7, keys: [{ at: 700, x: 1140, y: 1400, scale: 0.4, dur: 1900, ease: 'inOut', move: 'glide' }] }),
-          ],
-          cues: [
-            { at: 240, sfx: ['shatter', 'bigHit', 'rumble'], flash: 'invert', hitStop: 160, shake: 'cataclysm', tremor: { dur: 3200, power: 0.8 }, vfx: [{ type: 'debris', at: [800, 760], amount: 2.6 }, { type: 'dust', at: [560, 820], amount: 2 }, { type: 'dust', at: [1040, 820], amount: 2 }] },
-            { at: 900, sfx: 'gale', gain: 0.8 }, { at: 1400, sfx: 'crowd', gain: 1.1 },
-          ],
-        }),
-        // Sunlight, getting smaller.
-        {
-          duration: 4600, locationId: 'architect_under_roots', backdrop: { id: 'architect_under_roots', engine: 0.15 }, ambience: 'silence', ambient: ['ash'], light: { rim: '#ffe2a0', side: 1, brightness: 0.62 },
-          ...lens('worm_eye_cathedral', 800, { view: 150, y: 380, zoom: 1.3, rot: 8, to: { y: 460, zoom: 1.0, rot: -8 } }),
-          cast: ([['kaelen', 760, 380], ['tala', 560, 300], ['mayari', 1010, 330], ['zephyr', 1180, 200]] as const).map(([who, x, y]) => actor(who, x, { y, scale: 0.42, pose: 'freefall', silhouette: true, turn: 0.3, keys: [{ at: 0, y: y + 640, scale: 0.26, dur: 4400, ease: 'inOut', move: 'glide' }] })),
-          cues: [{ at: 0, sfx: 'gale', gain: 0.8, vfx: { type: 'speedlines', dur: 3000, angle: 90 } }, { at: 0, vfx: { type: 'flare', at: [800, 60], dur: 3600 } }, { at: 2600, sfx: 'hum', gain: 0.7 }, { at: 3700, sfx: 'heartbeat' }],
-        },
-      ]),
-    },
+    // ------------------------------------------------------------------ pp. 129-130
+    scene({
+      id: 'itim-na-barko', title: { tl: 'Ang Itim na Barko', en: 'The Black Ship' }, card: { kicker: { tl: 'Ikalabintatlong Kabanata', en: 'Chapter Thirteen' }, tl: 'Ang Kasalanan ng Limang Korona', en: 'The Sin of the Five Crowns', baybayin: 'ᜃᜐᜎᜈᜈ᜔' },
+      backdrop: { id: 'five_crowns_colosseum', rampart: true, night: true }, ambience: 'sky', ambient: ['motes'], light: { rim: MOON, side: -1, brightness: 0.86 }, grade: 'cold', score: 'pale', wind: 0.0014,
+      stand: { zephyr: { at: [620, 0], props: Z, face: 'cold' } },
+    }, [
+      L('129.1', 'cold', 'idle_breathe', 'The black ship of Lord Malakor... why has my uncle sent killers here to Alapaap?', 'All the jokes are gone out of him.', { look: 'bust' }),
+      A(3600, 'zephyr', 'wide', 'high_angle_overlook', { zephyr: { looks: [1500, 0], keys: [{ at: 1700, pose: 'stance_low_guard', expression: 'shock', dur: 260 }] }, assassin: { at: [1180, 60], y: 1, turn: -0.8, pose: 'freefall', keys: [{ at: 700, y: 850, dur: 900, ease: 'linear' }, { at: 1620, pose: 'crouch', dur: 120 }] } }, { cues: [{ at: 500, sfx: 'gale', gain: 0.7 }, { at: 1600, sfx: 'step', vfx: { type: 'dust', at: [1180, 838], amount: 1 } }] }),
+      L('129.2', 'angry', 'point', 'We have found Prince Amihan-Bata! Kill him, before tomorrow\'s match!', 'Muffled by feathers and cloth.', { look: 'low', to: 'zephyr' }),
+      A(3400, ['zephyr', 'assassin'], 'full', 'wide_establishing', { zephyr: { props: BOW, looks: 'assassin', keys: [{ at: 700, to: [380, 0], pose: 'midair_acrobatic', leap: 260, dur: 900, move: 'hop' }, { at: 1000, pose: 'thrustL', dur: 120 }, { at: 1700, pose: 'crouch', expression: 'angry', dur: 300 }] }, assassin: { looks: 'zephyr', keys: [{ at: 400, pose: 'thrustL', dur: 140 }, { at: 1500, pose: 'recoil', dur: 200 }] } }, { combat: true, cues: [{ at: 440, sfx: 'whoosh' }, { at: 1020, sfx: ['bow', 'gale'], vfx: [{ type: 'speedlines', dur: 500, color: '150,240,220' }, { type: 'sparks', at: [800, 480], amount: 1.4 }] }] }),
+      L('129.3', 'shout', 'command', 'Tell my uncle that the true heir is still alive!', 'Twelve years he has waited to say it out loud.', { look: 'low', to: 'assassin', power: 'wind' }),
+    ]),
+    scene({
+      id: 'eskinita', title: { tl: 'Dalawa Laban sa Tatlo', en: 'Two Against Three' }, backdrop: { id: 'coral_bridge_and_pasig_ulap', night: true }, ambience: 'river', ambient: ['motes'], light: { rim: MOON, side: -1, brightness: 0.96 }, grade: 'cold', score: 'battle', cold: true, view: -10,
+      stand: { zephyr: { at: [560, 60], props: BOW, face: 'shock' }, assassin: { at: [1240, 0], face: 'angry' }, kaelen: { at: [-140, 0], props: ARMED, face: 'cold' } },
+    }, [
+      A(3000, ['kaelen', 'zephyr', 'assassin'], 'wide', 'wide_establishing', { assassin: { looks: 'zephyr', keys: [{ at: 300, to: [980, 0], pose: 'dash_lean_blur', move: 'dash', dur: 700 }, { at: 1000, pose: 'slashAcross', dur: 110, ease: 'strike' }] }, kaelen: { turn: 0.85, keys: [{ at: 100, to: [660, -30], pose: 'dash_lean_blur', move: 'dash', dur: 850 }, { at: 960, pose: 'weapon_lock_brace', dur: 90 }] }, zephyr: { looks: 'assassin', keys: [{ at: 700, to: [400, 80], pose: 'recoil', dur: 350, move: 'skid' }] } }, { combat: true, cues: [{ at: 120, sfx: 'whoosh' }, { at: 1110, sfx: ['clash', 'sting'], hitStop: 90, shake: 'heavy', vfx: { type: 'sparks', at: [800, 440], amount: 1.8 } }] }),
+      ...P(`
+        129.4 smirk/stance_low_guard >zephyr @two | It seems we aren't the only ones with visitors tonight. Can you still fight? | Holding a killer's blade off, and making conversation.
+        129.5 smirk/stance_low_guard >kaelen @low | Now that my favorite smith is here? Bring ten more of them! | The grin comes back, fierce.`),
+      R(alley.wrap([
+        ...alley.round([['R', 'across', 'block'], ['R', 'low', 'hop'], ['L', 'across', 'back']]),
+        ...alley.round([['R', 'over', 'slip'], ['R', 'leap', 'slip'], ['L', 'shoulder', 'hit']], { cues: [{ at: 900, sfx: 'gravity', vfx: { type: 'gravity', at: 'kaelen.feet', dur: 1200, amount: 0.6 } }] }),
+        ...alley.finish('L', { cut: 'rise' }),
+      ])),
+      N('assassin', { at: [1500, 60], pose: 'kneel_exhausted' }), N('kaelen', { at: [860, 0], props: ARMED, face: 'cold' }), N('zephyr', { at: [440, 40], props: BOW }),
+      A(3000, ['assassin', 'kaelen'], 'wide', 'medium_two_shot', { assassin: { looks: 'kaelen', keys: [{ at: 700, pose: 'crouch', dur: 300 }, { at: 1200, to: [2100, 60], pose: 'dive', leap: 220, dur: 900, move: 'hop' }], leaves: true }, kaelen: { looks: 'assassin', keys: [{ at: 1900, pose: 'idle_breathe', dur: 500 }] }, zephyr: { looks: 'assassin' } }, { cues: [{ at: 1100, sfx: 'gale', vfx: [{ type: 'ashBurst', at: [1500, 700], amount: 2.2 }, { type: 'dust', at: [1500, 838], amount: 2 }] }] }),
+      N('kaelen', { props: K }), N('zephyr', { props: Z }),
+      ...P(`
+        130.1 cold >zephyr @over | They called you Prince Amihan-Bata. You are the lost heir of Hangin-Raya. | Not an accusation. He only wants to hear it from him.
+        130.2 sad >kaelen @bust | Bagwis killed my parents, and locked my sister in the Prison of Ulap. I have been looking for someone who will help me take her back. | No jokes left to hide behind.
+        130.3 warm/offer >zephyr @two | Then we both have a sister to bring home. Help us tomorrow, and I will go with you to Hangin-Raya! | He holds out his bandaged hand.
+        130.4 warm/offer >kaelen @two | Then we have a deal, brother! | He takes it like a rope.`),
+    ]),
+    angSuklay,
+    sandalingMalinaw,
+    saPalihan,
+    // ------------------------------------------------------------------ pp. 131-132
+    scene({
+      id: 'magkapatid', title: { tl: 'Ang Magkapatid', en: 'Brother and Sister' }, card: { kicker: { tl: 'Ikalabing-apat na Kabanata', en: 'Chapter Fourteen' }, tl: 'Ang Tinik sa Dugo ng Araw', en: 'The Thorn in the Blood of the Sun', baybayin: 'ᜆᜒᜈᜒᜃ᜔' },
+      backdrop: { id: 'five_crowns_colosseum' }, ambience: 'arena', ambient: ['motes'], light: { rim: DAWN, side: 1, brightness: 1.03 }, score: 'dread',
+      stand: { tala: { at: [380, 0], props: T2, face: 'sad', looks: 'dayaw' }, dayaw: { at: [1240, 0], props: ['lance'], face: 'angry', looks: 'tala', eyeGlow: '#8fdf4a' } },
+    }, [
+      L('131.2', 'shout', 'idle_breathe', 'The first semifinal! The First Prince, against the Second Princess of the Fire Realm!', 'He has no idea what he is announcing.'),
+      R(aside('131.3', 'kaelen', 'cold', 'The black veins have almost reached his eyes. He no longer commands his own fire.', 'Hands closing on the rail.', K, PIT)),
+      ...P(`
+        131.4 sad/offer >dayaw @over | Brother, fight the poison in your blood! They are only using you to start a war! | She lowers her blades to say it.
+        131.5 shout/command >tala @low !rot | I will burn down everyone who stands between me and my crown!! | The voice is his. The words are not.`),
+      R(siblings.wrap([
+        ...siblings.surge('R', 'rot', {}),
+        ...siblings.round([['L', 'over', 'block'], ['R', 'across', 'duck'], ['L', 'across', 'block']], { line: W('132.1', 'If words can\'t wake you, I\'ll wake you with the blade!', 'Crying, and furious about it.', 700) }),
+        ...siblings.round([['L', 'leap', 'block'], ['L', 'rise', 'block']], { line: W('132.2', 'He can\'t feel pain any more! The plant is killing all the feeling in his body!', 'She sees the blood on his glove, and that he has not noticed.', 1900), cues: [{ at: 1100, sfx: 'slash' }] }),
+        ...siblings.round([['R', 'kick', 'hit'], ['R', 'over', 'back', 'heavy']], { line: W('132.3', 'Ugh...!', 'The air goes out of her.', 1150), cues: [{ at: 1080, sfx: 'ignite', vfx: { type: 'fire', at: 'tala.chest', dur: 400, amount: 1.4, color: '130,210,60' } }] }),
+      ])),
+      N('dayaw', { at: [1000, 0], props: ['lance'], face: 'angry', eyeGlow: '#8fdf4a' }), N('tala', { at: [620, 0], props: T, pose: 'kneel_exhausted', face: 'pain' }),
+      A(2600, 'dayaw', 'waist', 'low_angle_hero', { dayaw: { looks: 'tala', keys: [{ at: 200, pose: 'slamUp', dur: 700 }, { at: 1500, expression: 'pain', dur: 300 }] }, tala: { looks: 'dayaw' } }, { ambience: 'silence', cues: [{ at: 900, sfx: 'heartbeat' }, { at: 1700, sfx: 'heartbeat' }] }),
+      L('132.4', 'pain', 'slamUp', '...He...lp... me...', 'From very far down. The only true words he has said in weeks.', { look: 'face', to: 'tala', cues: [{ at: 700, sfx: 'drip' }] }),
+      L('132.4', 'shock', 'kneel_exhausted', 'Forgive me, Brother. I won\'t fight you today. I will save you.', 'Decided. Almost calm.', { who: 'Tala', id: 'a2e10_x132_tala', tl: 'Patawad, Kuya. Hindi kita kakalabanin ngayon. Ililigtas kita.', look: 'bust', to: 'dayaw' }),
+      // She chooses to lose.
+      A(3800, ['tala', 'dayaw'], 'wide', 'wide_establishing', { tala: { looks: 'dayaw', keys: [{ at: 500, pose: 'crouch', dur: 260 }, { at: 850, to: [-420, 40], pose: 'midair_acrobatic', leap: 380, dur: 1500, move: 'hop' }], leaves: true }, dayaw: { looks: 'tala', keys: [{ at: 1000, pose: 'slamDown', dur: 120, ease: 'strike' }] } }, { cues: [{ at: 860, sfx: 'whoosh' }, { at: 1120, sfx: 'bigHit', shake: 'heavy', vfx: [{ type: 'debris', at: [660, 838], amount: 1.6 }, { type: 'fire', at: [660, 800], dur: 700, amount: 1.4, color: '130,210,60' }], scar: { type: 'crater', at: [660, 0], size: 1 } }, { at: 2300, sfx: 'crowd' }] }),
+      L('132.5', 'shout', 'idle_breathe', 'The Princess has fallen from the platform! The First Prince goes on to the final!!', 'Half of the arena cheers. The other half has seen her jump.'),
+    ]),
+    // ------------------------------------------------------------------ p. 133
+    scene({
+      id: 'ukit', title: { tl: 'Mga Ukit ng Karimlan', en: 'The Grooves of Karimlan' }, backdrop: { id: 'tala_forge_quarters' }, ambience: 'forge', ambient: ['embers'], light: { rim: '#ff9a4a', side: -1, brightness: 0.98 }, score: 'farewell', env: 'forge',
+      stand: { tala: { at: [820, 40], props: T, pose: 'sit', face: 'sad', looks: 'kaelen' }, kaelen: { at: [560, 0], props: K, pose: 'kneel', face: 'warm', looks: 'tala' }, mayari: { at: [1180, 60], props: ['tide'], looks: 'tala' } },
+    }, [
+      ...P(`
+        133.1 warm/kneel >tala @two | You were right to jump. If you had stayed, you would have been forced to kill your own brother. | Winding linen round her wrist, eyes on the work.
+        133.2 sad/sit >kaelen @bust | He was weeping blood. His mind is still alive in there. It is only caged, in the roots of that plant. | Her bandaged hand slowly closes.`),
+      N('kaelen', { at: [560, 0], props: ['wristRibbon', 'hammer', 'hiltRing'] }),
+      I({ id: 'forging', strikes: [900, 1700, 2500], who: 'kaelen' }, 3600, [{ at: 900, sfx: 'anvil' }, { at: 1700, sfx: 'anvil' }, { at: 2500, sfx: ['anvil', 'hum'] }]),
+      ...P(`
+        133.3 cold >mayari @over | I am cutting the grooves of Karimlan into your weapons. They will help you sever the root, when the Finals come. | A craftsman choosing his words as he works.
+        133.4 cold/idle_breathe >kaelen @two | My semifinal against Zephyr is next. After that, the last trap begins to close. | Weighing the staff in one hand.`),
+      A(2200, 'zephyr', 'full', 'medium_two_shot', { zephyr: { at: [1980, 40], props: Z, turn: -0.8, expression: 'smirk', keys: [{ at: 0, to: [1500, 40], pose: 'walk_stride', move: 'walk', dur: 1700, ease: 'linear' }, { at: 1750, pose: 'rest', dur: 300 }] }, mayari: { looks: [1700, 0] } }, { cues: [{ at: 300, sfx: 'step', gain: 0.6 }, { at: 900, sfx: 'step', gain: 0.6 }] }),
+      L('133.5', 'smirk', 'offer', 'Don\'t be too hard on me up there, Your Highness of the Water!', 'Spinning an arrow round his fingers.', { look: 'two', to: 'mayari' }),
+    ]),
+    // ------------------------------------------------------------------ pp. 134-136
+    scene({
+      id: 'ulan-at-hangin', title: { tl: 'Ulan at Hangin', en: 'Rain and Wind' }, backdrop: { id: 'five_crowns_colosseum' }, ambience: 'arena', ambient: ['motes'], light: { rim: NOON, side: 1, brightness: 1.05 }, score: 'battle', cold: true, view: 10,
+      stand: { mayari: { at: [400, 0], props: ['tide'], face: 'cold', looks: 'zephyr' }, zephyr: { at: [1220, 0], props: BOW, face: 'smirk', looks: 'mayari' } },
+    }, [
+      L('134.1', 'shout', 'idle_breathe', 'The second semifinal! Princess Mayari against Zephyr!', 'Glad of something that looks like sport.'),
+      R(show.wrap([
+        ...show.surge('L', 'water', { stands: true }),
+        ...show.round([['R', 'leap', 'slip'], ['R', 'across', 'block'], ['L', 'low', 'hop']], { line: W('134.2', 'You control the water beautifully, Princess. But a wave will never catch the wind!', 'Shouted upside down.', 900), cues: [{ at: 1000, sfx: 'bow', vfx: { type: 'splash', at: [640, 500], amount: 1.4 } }] }),
+        ...show.surge('L', 'ice', { stands: true, line: W('134.3', 'You seem to forget that the cloud you fly on is made of water too.', 'One heel touches the floor.', 600) }),
+      ])),
+      N('mayari', { at: [620, 0], props: ['tide'], face: 'cold' }), N('zephyr', { at: [980, 0], props: BOW, face: 'cold' }),
+      ...P(`
+        134.4 cold >zephyr @two !ice | Three of your uncle's killers are up on the pillars above the arena! | Blade to throat for the crowd; lips barely moving.
+        134.5 cold/weapon_lock_brace >mayari @over | I see them. Make it look as if you're beating me, near the northern pillar! | Smiling for fifty thousand people.`),
+      L('135.1', 'cold', 'crouch', 'End the prince, while the ice still holds him!', 'High in the colonnade, one eye shut.', { rest: { locationId: 'five_crowns_colosseum', backdrop: { rampart: true } } }),
+      I({ id: 'bolt-sight' }, 1900, [{ at: 300, sfx: 'heartbeat' }, { at: 1700, sfx: 'bow', shake: 'light', flash: 'invert' }], { ambience: 'silence', combat: true }),
+      R(aside('135.2', 'kaelen', 'shout', 'ABOVE YOU!!', 'The whole arena hears him.', K, PIT)),
+      I({ id: 'bolt-split' }, 1700, [{ at: 0, sfx: 'gale' }, { at: 760, sfx: ['clash', 'shatter'], flash: 'invert', hitStop: 130, shake: 'cataclysm' }], { combat: true }),
+      A(3800, 'zephyr', 'full', 'low_angle_hero', { zephyr: { looks: 'mayari', pose: 'recoil_skid', expression: 'shock', keys: [{ at: 900, pose: 'kneel', dur: 500 }, { at: 2200, pose: 'idle_breathe', expression: 'cold', dur: 800 }] }, mayari: { looks: 'zephyr', pose: 'guard', expression: 'shock' } }, { cues: [{ at: 100, vfx: [{ type: 'shards', at: 'zephyr.hand', amount: 1.6 }, { type: 'aura', at: 'zephyr.feet', dur: 3600, amount: 0.9, color: '92,240,218' }] }, { at: 1000, sfx: 'glint' }, { at: 1800, sfx: 'crowd' }] }),
+      L('135.3', 'shock', 'point', 'The Bow of the Dragon-Lord!! He is the fugitive Prince Amihan-Bata of Hangin-Raya!!', 'An envoy forgetting every rule of envoys.', { look: 'wide' }),
+      A(2600, ['harpy', 'zephyr'], 'wide', 'wide_establishing', { harpy: { at: [1960, 0], props: ['barbedLance'], turn: -0.8, expression: 'angry', keys: [{ at: 0, to: [1500, 0], pose: 'dash_lean_blur', move: 'dash', dur: 1200 }, { at: 1300, pose: 'guard', dur: 300 }] }, zephyr: { looks: 'harpy' }, mayari: { looks: 'harpy' } }, { cues: [{ at: 300, sfx: 'step' }, { at: 900, sfx: 'chain' }] }),
+      ...P(`
+        136.1 shout/point >zephyr @low | Seize that criminal, in the name of Regent Bagwis! | A man repeating an order.
+        136.2 cold/slamDown >harpy @low !water | No one may interfere until the Council has given its verdict! | The staff comes down and the floor answers with geysers.
+        136.3 smirk/bow_down >mayari @two | I yield this match, Chancellor! Princess Mayari wins. So the law of the Gathering still protects me, until the Finals are over! | A flourish, a bow, and one step over the line.`),
+    ]),
+    // ------------------------------------------------------------------ pp. 136-137
+    scene({
+      id: 'huling-plano', title: { tl: 'Ang Huling Plano', en: 'The Last Plan' }, backdrop: { id: 'tala_forge_quarters', things: [{ kind: 'mapTable', at: [860, 300] }] }, ambience: 'forge', ambient: ['embers'], light: { rim: '#ff9a4a', side: 1, brightness: 0.98 }, score: 'hearth', env: 'forge',
+      stand: { kaelen: { at: [560, 0], props: K, looks: 'zephyr' }, zephyr: { at: [900, 20], props: Z, face: 'smirk' }, tala: { at: [260, 60], props: T }, mayari: { at: [1240, 60], props: ['tide'] } },
+    }, [
+      ...P(`
+        136.4 smirk/crossed >zephyr @two | So of the four of us, you're the first to be found out. | Dry. He is relieved.
+        136.5 smirk/offer >kaelen @over | Sorry about that! It looks as if we'll be sailing north a little sooner! | Only half joking.
+        137.1 warm/offer >zephyr @bust | There. And no more using your bow as a shield against steel. | Handing it back, the crack bound in sun-steel.
+        137.2 cold/point >mayari @group | When the Finals open, Zephyr and I will find the druid up in the stands, and cut his control. | Everybody leans in.
+        137.3 cold >kaelen @over | We have one chance only, before the war catches fire. | She does not soften it.
+        137.4 cold/clutch >tala @bust | No one dies today. That is a promise. | He looks at each of them as he says it.`),
+      A(4200, 'mayari', 'full', 'medium_two_shot', { mayari: { turn: 0.8, keys: [{ at: 300, to: [2150, 60], pose: 'walk_stride', move: 'walk', dur: 3700, ease: 'linear' }], leaves: true }, zephyr: { looks: [2000, 0] }, kaelen: { looks: [2000, 0] }, tala: { looks: [2000, 0] } }, { score: 'rise', cues: [{ at: 200, sfx: 'gong' }, { at: 1500, sfx: 'crowd', gain: 0.6 }] }),
+      L('137.5', 'cold', 'idle_breathe', 'The last act in Alapaap is about to begin.', 'Almost to himself.', { look: 'face' }),
+    ]),
+    // ------------------------------------------------------------------ pp. 138-140
+    scene({
+      id: 'huling-laban', title: { tl: 'Ang Huling Laban', en: 'The Final Match' }, backdrop: { id: 'five_crowns_colosseum', fracture: 1 }, ambience: 'arena', ambient: ['motes', 'embers'], light: { rim: '#ff8a5a', side: 1, brightness: 1 }, score: 'battle', cold: true,
+      stand: { mayari: { at: [360, 0], props: ['tide'], face: 'cold', looks: 'dayaw' }, dayaw: { at: [1260, 0], props: ['lance'], face: 'angry', looks: 'mayari', eyeGlow: '#8fdf4a' } },
+    }, [
+      L('138.1', 'shout', 'idle_breathe', 'THE FINAL MATCH OF THE GATHERING! FIRE AGAINST WATER... BEGIN!!', 'Everything he has left.', { cues: [{ at: 3600, sfx: ['gong', 'crowd'] }] }),
+      R(finals.wrap([
+        ...finals.face({ ms: 4600 }),
+        ...finals.round([['R', 'across', 'block'], ['R', 'over', 'slip'], ['R', 'low', 'hop']], { line: W('138.2', 'The poison is melting his own heart to feed every thrust!', 'Taking his pulse in the middle of a duel.', 1500), cues: [{ at: 1100, sfx: 'splash', vfx: { type: 'steam', at: [700, 460], amount: 1.2 } }] }),
+        ...finals.surge('R', 'rot', { stands: true, line: W('138.3', 'The plant of Gubat-Lunti is growing right out of his armor!', 'Horrified, and very still.', 900) }),
+      ])),
+      N('mayari', { at: [520, 0], props: ['tide'], face: 'shock' }), N('dayaw', { at: [1160, 0], props: ['lance'], face: 'angry', eyeGlow: '#8fdf4a' }),
+    ]),
+    scene({
+      id: 'harang', title: { tl: 'Ang Harang na Lason', en: 'The Poison Wall' }, backdrop: { id: 'five_crowns_colosseum', stands: true }, ambience: 'arena', light: { rim: '#9adf5a', side: 1, brightness: 0.94 }, score: 'dread', cold: true,
+      stand: { alonzo: { at: [420, 40], face: 'shock' }, gubat: { at: [1420, 160], face: 'smirk' }, tala: { at: [820, 0], props: T2, face: 'angry' }, zephyr: { at: [1080, 40], props: BOW } },
+    }, [
+      ...P(`
+        139.1 shock/command @low | The forbidden magic of the Wither-Bloom! Stop the match! | An old man on his feet.
+        139.2 smirk/slamDown >tala @low !rot | No one gets in! Today the Covenant ends, in the blood of Fire and Water! | The mask slips, and he is enjoying it.
+        139.3 shout/command >zephyr @two | Kaelen, leave the ones up here to us! Save Mayari, and save my brother! | Already running at him.`),
+      A(2600, ['tala', 'zephyr'], 'wide', 'wide_establishing', { tala: { turn: 0.85, keys: [{ at: 0, to: [1260, 60], pose: 'dash_lean_blur', move: 'dash', dur: 1000 }, { at: 1050, pose: 'slashAcross', dur: 110, ease: 'strike' }] }, zephyr: { turn: 0.8, keys: [{ at: 200, to: [1130, 200], pose: 'midair_acrobatic', leap: 240, dur: 900, move: 'hop' }] }, gubat: { looks: 'tala', keys: [{ at: 800, to: [1620, 200], pose: 'recoil', dur: 600, move: 'skid' }] } }, { combat: true, cues: [{ at: 100, sfx: 'whoosh' }, { at: 1100, sfx: ['clash', 'ignite'], shake: 'heavy', vfx: { type: 'fire', at: [1420, 460], dur: 700, amount: 1.4 } }] }),
+    ]),
+    scene({
+      id: 'talon', title: { tl: 'Ang Talon', en: 'The Leap' }, backdrop: { id: 'five_crowns_colosseum', fracture: 1 }, ambience: 'arena', ambient: ['embers'], light: { rim: '#9adf5a', side: 1, brightness: 0.98 }, score: 'rise', cold: true, view: -8,
+      stand: { kaelen: { at: [120, 0], props: ARMED, face: 'cold' }, mayari: { at: [1080, 0], props: ['tide'], pose: 'kneel', face: 'pain' }, dayaw: { at: [1440, 0], props: ['lance'], face: 'angry', eyeGlow: '#8fdf4a' } },
+    }, [
+      I({ id: 'eyes', who: 'kaelen' }, 1500, [{ at: 300, sfx: 'heartbeat' }, { at: 900, sfx: 'hum' }]),
+      L('139.4', 'shout', 'coil_anticipation', 'There is no wall this steel can\'t open!', 'The sword is already humming.', { look: 'low', to: 'dayaw', power: 'eclipse', cast: { kaelen: { props: ['wristRibbon', 'baga', 'hiltRing', 'brandLit'] } } }),
+      A(3200, 'kaelen', 'wide', 'wide_establishing', { kaelen: { turn: 0.85, keys: [{ at: 200, to: [640, 0], pose: 'midair_acrobatic', leap: 330, dur: 1100, move: 'hop' }, { at: 900, pose: 'strikeAcross', dur: 110, ease: 'strike' }, { at: 1500, pose: 'crouch', dur: 260 }] }, mayari: { looks: 'dayaw' }, dayaw: { looks: 'mayari' } }, { combat: true, cues: [{ at: 200, sfx: 'whoosh', vfx: { type: 'kickup', at: [120, 838], amount: 1.6 } }, { at: 1000, sfx: ['slash', 'glass', 'sting'], flash: 'invert', hitStop: 120, shake: 'heavy', vfx: [{ type: 'shards', at: [520, 420], amount: 2.2, color: '140,220,70' }, { type: 'ring', at: [520, 440], amount: 1.8, color: '255,206,110' }] }] }),
+      L('140.1', 'shout', 'slamUp', 'NOW YOU DIE!!', 'A spear over a kneeling girl.', { look: 'low', to: 'mayari', power: 'rot' }),
+      A(3200, ['kaelen', 'dayaw', 'mayari'], 'full', 'medium_two_shot', { dayaw: { looks: 'mayari', keys: [{ at: 300, to: [1400, 0], pose: 'thrustL', dur: 260, ease: 'strike' }] }, kaelen: { turn: 0.85, keys: [{ at: 60, to: [1110, -40], pose: 'dash_lean_blur', move: 'dash', dur: 420 }, { at: 470, pose: 'weapon_lock_brace', expression: 'cold', dur: 90 }] }, mayari: { looks: 'dayaw', keys: [{ at: 600, to: [900, 60], pose: 'recoil', expression: 'shock', dur: 500, move: 'skid' }] } }, { combat: true, cues: [{ at: 60, sfx: 'gravity', vfx: { type: 'shadowSparks', at: 'kaelen.feet', amount: 2 } }, { at: 560, sfx: ['clash', 'toll', 'sting'], flash: 'invert', hitStop: 150, shake: 'cataclysm', vfx: [{ type: 'sparks', at: [1240, 440], amount: 2.2 }, { type: 'ring', at: [1240, 440], amount: 1.6, color: '255,206,110' }] }] }),
+      ...P(`
+        140.2 shock/recoil >kaelen @two | You got through the wall...! | The first person who has ever stood in front of her.`),
+      L('140.3', 'cold', 'weapon_lock_brace', 'Help me pull the thorn out of this prince\'s neck!', 'Holding a burning spear, and thinking about the cure.', { look: 'low', to: 'dayaw', cues: power('kaelen', 'eclipse', 900, 3400) }),
+    ]),
   ],
 };

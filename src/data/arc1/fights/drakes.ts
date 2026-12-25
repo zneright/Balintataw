@@ -1,7 +1,7 @@
-import type { Beat, CastMember, Cue } from '../../../types/episode';
+import type { Beat, CameraAngle, CastMember, Cue } from '../../../types/episode';
 import { impactFrame, smear, strike } from '../../../engine/SakugaCombatEngine';
-import { eyeCut, footwork, kinetic } from '../../combat';
-import { actor, deep, lens, say, shoulder } from '../../shots';
+import { eyeCut, kinetic } from '../../combat';
+import { actor, deep, lens, say } from '../../shots';
 import { precisionFight } from '../../../engine/PrecisionFight';
 
 /**
@@ -19,6 +19,17 @@ const tala = (x: number, rest: Partial<CastMember> = {}) => actor('tala', x, { p
 /** `drake` hunts from screen-right, `drakeB` from screen-left. The jaws are some 330 px ahead of `x`. */
 const right = (x: number, rest: Partial<CastMember> = {}) => actor('drake', x, { beast: 'stalk', turn: -0.8, scale: 0.74, ...rest });
 const left = (x: number, rest: Partial<CastMember> = {}) => actor('drakeB', x, { beast: 'stalk', turn: 0.8, scale: 0.74, ...rest });
+/** The three of them, down behind the ore cart at the near end. */
+const hiding = (shade: number, extra: Partial<Record<'lira' | 'kaelen' | 'tala', Partial<CastMember>>> = {}) => [
+  actor('lira', 210, { z: 60, pose: 'heels', expression: 'shock', turn: 0.6, tremble: 1.4, shade, ...extra.lira }),
+  actor('kaelen', 380, { z: 30, props: ['bagaBack'], pose: 'heels', expression: 'cold', turn: 0.7, shade, ...extra.kaelen }),
+  actor('tala', 570, { z: 10, props: ['chakram'], pose: 'heels', expression: 'cold', turn: 0.7, shade, ...extra.tala }),
+];
+/** Where the drakes are while people have breath to talk: a long way off, and turning their heads. */
+const prowling = (a: CameraAngle, k = 0.4): CastMember[] => [
+  right(1420, { ...deep(a, k), scale: k, silhouette: true, beast: 'listen', keys: [{ at: 700, beast: 'stalk', x: 1220, dur: 3800, ease: 'linear' }, { at: 4700, beast: 'listen', dur: 400 }] }),
+  left(180, { ...deep(a, k * 0.86), scale: k * 0.86, silhouette: true, beast: 'stalk', keys: [{ at: 0, x: 360, dur: 4200, ease: 'linear' }, { at: 4300, beast: 'listen', dur: 400 }] }),
+];
 const click = (at: number, who: 'drake' | 'drakeB', amount = 0.7): Cue => ({ at, sfx: 'click', vfx: { type: 'ring', at: `${who}.head`, amount, color: who === 'drake' ? '143,230,255' : '255,138,74', dur: 900 } });
 
 const rescue = strike({
@@ -33,21 +44,49 @@ const turned = strike({
 const moves = precisionFight('Kaelen and Tala vs. the twin Cave-Drakes');
 export const drakeHunt = moves([
   {
-    // One of them is on the floor. The other never was.
-    duration: 3800, ambience: 'silence', light: { rim: '#7fd0ff', side: -1, brightness: 0.5 },
-    ...lens('wide_establishing', 860, { view: -8, sweep: [-8, 6], y: 470, zoom: 1.12, to: { x: 780, zoom: 1.03 }, ease: 'inOut' }),
+    // The torch goes out first. Then they get down behind the cart, and something far too big crosses the light at the end of the tunnel.
+    duration: 5200, ambience: 'silence', backdrop: { cover: true }, score: null, grade: 'cold', light: { rim: '#7fd0ff', side: -1, brightness: 0.5 },
+    ...lens('wide_establishing', 760, { view: -8, sweep: [-6, 6], y: 500, zoom: 1.02, to: { x: 840, y: 480, zoom: 1.14 }, ease: 'inOut' }),
     cast: [
-      actor('drake', 1420, { beast: 'stalk', silhouette: true, turn: -0.8, ...deep('wide_establishing', 0.7), opacity: 0, keys: [{ at: 700, opacity: 1, dur: 600 }, { at: 700, x: 1110, dur: 3000, ease: 'linear' }] }),
-      actor('drakeB', 90, { beast: 'wall_crawl', silhouette: true, turn: 0.8, tilt: 90, y: 760, scale: 0.5, opacity: 0, keys: [{ at: 1500, opacity: 1, dur: 600 }, { at: 1500, y: 430, dur: 2300, ease: 'linear' }] }),
+      actor('drake', 1560, { beast: 'stalk', silhouette: true, turn: -0.8, ...deep('wide_establishing', 0.6), scale: 0.66, opacity: 0, keys: [{ at: 1200, opacity: 1, dur: 900 }, { at: 1200, x: 1080, dur: 3900, ease: 'linear' }] }),
+      ...hiding(0.35),
     ],
-    cues: [{ at: 100, sfx: 'rumble', gain: 0.7, tremor: { dur: 3400, power: 0.16 } }, { at: 900, sfx: 'step', shake: 0.15 }, click(1500, 'drake'), { at: 2100, sfx: 'step', shake: 0.2, vfx: { type: 'debris', at: [120, 560], amount: 0.4 } }, click(2900, 'drakeB'), { at: 3300, sfx: 'step', shake: 0.2 }],
+    cues: [{ at: 200, sfx: 'quench', gain: 0.6, vfx: { type: 'ashBurst', at: 'kaelen.hand', amount: 0.6 } }, { at: 1300, sfx: 'rumble', gain: 0.8, tremor: { dur: 3600, power: 0.14 } }, ...[1700, 2900, 4100].map((at): Cue => ({ at, sfx: 'step', gain: 1.2, shake: 0.22, vfx: { type: 'dust', at: [900, 838], amount: 0.5 } })), click(3400, 'drake')],
   },
   {
-    duration: 4600, ...DARK, ambience: 'silence',
-    ...lens('low_angle_hero', 900, { view: 20, sweep: [-6, 8], y: 520, zoom: 1.2, to: { x: 860, zoom: 1.34 }, ease: 'inOut' }),
-    cast: [right(1090, { beast: 'listen', scale: 0.82, keys: [{ at: 1500, beast: 'stalk', x: 1020, dur: 900 }, { at: 2700, beast: 'listen', dur: 400 }] }), shoulder('kaelen', 'left', { props: ['bagaBack'] })],
-    line: say('a1e2_s03_tala_03', 'tala', 'cavern', 'Barely voiced. Do not let the thing hear you.', 'Huwag kayong gagalaw. Bulag sila. Tunog at init ang nagsisilbi nilang mata.', 'Don\'t move. They are blind. Sound and heat are their eyes.', { ...ALYA, at: 300 }),
-    cues: [click(500, 'drake'), { at: 1700, sfx: 'step', shake: 0.25, vfx: { type: 'kickup', at: 'drake.hand', amount: 1 } }, click(3000, 'drake', 1.1), { at: 3900, sfx: 'drip', gain: 1.2 }],
+    // And the other one was never on the floor.
+    duration: 5000, ambience: 'silence', backdrop: { cover: true }, grade: 'cold', light: { rim: '#7fd0ff', side: -1, brightness: 0.56 },
+    ...lens('worm_eye_cathedral', 640, { view: -8, y: 470, zoom: 1, rot: -3, to: { x: 700, y: 430, zoom: 1.08, rot: 2 }, ease: 'inOut' }),
+    cast: [
+      actor('drakeB', 1700, { beast: 'wall_crawl', silhouette: true, turn: 0.8, tilt: 180, y: 90, scale: 0.95, keys: [{ at: 0, x: 620, dur: 4300, ease: 'linear' }, { at: 4300, beast: 'listen', dur: 300 }] }),
+      ...hiding(0.3),
+    ],
+    cues: [...[500, 1300, 2100, 2900, 3700].map((at): Cue => ({ at, sfx: 'click', gain: 0.8, vfx: { type: 'debris', at: 'drakeB.hand', amount: 0.35 } })), { at: 4400, sfx: 'drip', gain: 1.4, vfx: { type: 'splash', at: [250, 520], amount: 0.3 } }],
+  },
+  {
+    // From cover, with the whole length of the gallery between them and it.
+    duration: 9100, ...DARK, ambience: 'silence', backdrop: { cover: true }, light: { rim: '#7fd0ff', side: -1, brightness: 0.66 },
+    ...lens('medium_two_shot', 470, { view: -8, sweep: [-3, 5], y: 560, zoom: 1.3, to: { x: 540, zoom: 1.44 }, ease: 'inOut' }),
+    cast: [
+      right(1180, { ...deep('medium_two_shot', 0.42), scale: 0.42, silhouette: true, beast: 'stalk', keys: [{ at: 0, x: 860, dur: 5200, ease: 'linear' }, { at: 5300, beast: 'listen', dur: 500 }] }),
+      ...hiding(0.1, { tala: { expression: 'shock', keys: [{ at: 4200, expression: 'cold', turn: -0.6, dur: 400 }] } }),
+    ],
+    line: say('a1e2_s03_tala_03', 'tala', 'cavern', 'A hiss, held completely still.', 'Mga bantay-dragong bulag... binago ng alkimya ng Puting Kaliskis para mangaso ng mga salamangkero. Huwag kayong gagalaw!', 'Blind drake-guards... changed by the alchemy of the Pale Scale to hunt mages. Don\'t move!', { ...ALYA, at: 300 }),
+    cues: [{ at: 1700, sfx: 'step', gain: 0.6, shake: 0.12 }, { at: 3000, sfx: 'step', gain: 0.6, shake: 0.12 }, click(5500, 'drake', 0.5), { at: 7600, sfx: 'heartbeat' }],
+  },
+  {
+    // His hand over her mouth. One small stone, rolling.
+    duration: 3900, ...DARK, ambience: 'silence', backdrop: { cover: true }, light: { rim: '#7fd0ff', side: -1, brightness: 0.62 },
+    ...lens('extreme_closeup', 300, { view: -8, y: 560, zoom: 1.7, to: { zoom: 1.95 } }),
+    cast: hiding(0.1, { kaelen: { pose: 'heels', expression: 'cold', turn: -0.6, reach: 'lira.face' }, lira: { expression: 'shock', turn: 0.5, tremble: 2.4 } }).filter((m) => m.who !== 'tala'),
+    cues: [{ at: 400, sfx: 'heartbeat' }, { at: 1200, sfx: 'heartbeat' }, { at: 2000, sfx: 'click', gain: 0.9 }, { at: 2240, sfx: 'click', gain: 0.6 }, { at: 2420, sfx: 'click', gain: 0.4 }],
+  },
+  {
+    // It has no eyes. It looks straight at them.
+    duration: 3300, ...DARK, ambience: 'silence', light: { rim: '#7fd0ff', side: 1, brightness: 0.7 },
+    ...lens('low_angle_hero', 900, { view: 20, y: 540, zoom: 1.02, to: { x: 760, y: 500, zoom: 1.3 }, dur: 3000, ease: 'inOut' }),
+    cast: [right(1240, { beast: 'listen', scale: 1.15, keys: [{ at: 700, beast: 'stalk', x: 1080, dur: 1100 }, { at: 2300, beast: 'gape', dur: 260 }] })],
+    cues: [click(300, 'drake', 1.2), { at: 1100, sfx: 'step', gain: 1.3, shake: 0.3, vfx: { type: 'kickup', at: 'drake.hand', amount: 1.4 } }, { at: 1800, sfx: 'drip', gain: 1.2 }, { at: 2300, sfx: ['roar', 'rumble'], gain: 1.3, shake: 'heavy', vfx: { type: 'frostMist', at: 'drake.head', dur: 1000, amount: 1.4 } }],
   },
   // ------------------------------------------------------------- phase 1 ---
   kinetic({ duration: 1500, cameraAngle: 'z_depth_rush', insert: { id: 'drake-maw' }, cues: [{ at: 0, sfx: 'click' }, { at: 520, sfx: 'roar', shake: 'heavy', vfx: { type: 'speedlines', dur: 900, color: '160,220,230' } }, { at: 980, sfx: 'clash', shake: 'cataclysm', flash: 'invert' }] }),
@@ -79,9 +118,9 @@ export const drakeHunt = moves([
     cues: [{ at: 100, sfx: 'roar', gain: 0.8 }, { at: 150, sfx: 'whoosh' }, ...turned.cues, { at: 1100, sfx: 'step', shake: 'light' }],
   }),
   kinetic({
-    duration: 1900, ...FIRELIT, ...lens('low_angle_hero', 900, { view: 60, sweep: [10, -8], y: 400, zoom: 1.3, rot: -3, to: { zoom: 1.5, rot: 1 }, dur: 900, ease: 'out' }),
+    duration: 4000, ...FIRELIT, ...lens('low_angle_hero', 900, { view: 60, sweep: [10, -8], y: 400, zoom: 1.3, rot: -3, to: { zoom: 1.5, rot: 1 }, dur: 900, ease: 'out' }),
     cast: [tala(900, { turn: -0.6, eyeGlow: '#ff3a48', pose: 'guard', keys: [{ at: 700, pose: 'coil_anticipation', dur: 260 }] })],
-    line: say('a1e2_s03_tala_06', 'tala', 'cavern', 'Impatient order. She has always fought alone.', 'Umalis ka sa daan ko! Ako na ang bahala rito!', 'Get out of my way! I will handle this!', { ...ALYA, at: 150 }),
+    line: say('a1e2_s03_tala_06', 'tala', 'cavern', 'On the run, sideways along the wall. Certain of herself.', 'Umiwas ka, panday! Ako ang bahala sa isa!', 'Get clear, smith! I will take the other one!', { ...ALYA, at: 150 }),
     cues: [{ at: 700, sfx: 'ignite', vfx: [{ type: 'fire', at: 'tala.hand', dur: 2600, amount: 1 }, { type: 'fire', at: 'tala.handB', dur: 2600, amount: 1 }] }],
   }),
   // It springs again, and he is already under it: the belly has no plates.
@@ -109,9 +148,14 @@ export const drakeHunt = moves([
   // The plates on its back drink the fire as if it had never been lit.
   {
     ...DARK, grade: 'cold', ambience: 'silence', ...lens('over_shoulder_left', 900, { view: 44, sweep: [0, 8], y: 430, zoom: 1.22, to: { zoom: 1.36 } }),
-    cast: [right(1040, { beast: 'listen', scale: 0.8 }), tala(430, { expression: 'shock', turn: 0.75, pose: 'recoil_skid' })],
-    line: say('a1e2_s03_tala_07', 'tala', 'cavern', 'Breath gone. No one has ever put out her fire.', 'Bakal-Patay... sa balat nila? Pinatay nito ang apoy ko.', 'Null-Iron... in their hide? It killed my fire.', { ...ALYA, at: 850 }),
-    cues: [{ at: 0, vfx: { type: 'fire', at: [1040, 430], dur: 340, amount: 2.4 } }, { at: 330, sfx: ['quench', 'freeze'], flash: 'invert', hitStop: 90, vfx: [{ type: 'shadowSparks', at: [1040, 420], amount: 2.2 }, { type: 'ring', at: [1040, 420], amount: 0.8, color: '118,72,190' }, { type: 'ashBurst', at: 'tala.hand', amount: 0.9 }] }, { at: 900, sfx: 'heartbeat' }, click(2600, 'drake', 1)],
+    cast: [right(1230, { ...deep('over_shoulder_left', 0.62), scale: 0.56, beast: 'listen' }), tala(430, { expression: 'shock', turn: 0.75, pose: 'recoil_skid' })],
+    line: say('a1e2_s03_tala_07', 'tala', 'cavern', 'Breath gone, then a curse.', 'Sumpa man! Nilagyan nila ng Null-Iron ang likod ng mga halimaw para patayin ang apoy ko!', 'Curse them! They plated the beasts\' backs with Null-Iron to kill my fire!', { ...ALYA, at: 850 }),
+    cues: [{ at: 0, vfx: { type: 'fire', at: [1180, 520], dur: 340, amount: 2 } }, { at: 330, sfx: ['quench', 'freeze'], flash: 'invert', hitStop: 90, vfx: [{ type: 'shadowSparks', at: [1180, 500], amount: 2 }, { type: 'ring', at: [1180, 500], amount: 0.8, color: '118,72,190' }, { type: 'ashBurst', at: 'tala.hand', amount: 0.9 }] }, { at: 900, sfx: 'heartbeat' }, click(2600, 'drake', 1)],
+  },
+        {
+    ...FIRELIT, ...lens('medium_two_shot', 760, { view: 16, sweep: [-6, 6], y: 430, zoom: 1.14 }),
+    cast: [...prowling('medium_two_shot'), kaelen(620, { pose: 'guard', turn: 0.4 }), tala(920, { pose: 'guard', turn: 0.8, keys: [{ at: 2600, turn: -0.5, dur: 300 }] })],
+    line: say('a1e3_f_tala_01', 'tala', 'cavern', 'Thinking out loud, eyes never leaving them.', 'Hindi tatagos ang apoy ko sa baluti nila! Sa lalamunan natin sila patamaan, walang bakal doon!', 'My fire won\'t pierce their armor! We have to strike the throat, where there is no iron!', { ...ALYA, at: 200 }),
   },
   // It heard her breathe in.
   kinetic({
@@ -123,7 +167,21 @@ export const drakeHunt = moves([
     cues: [{ at: 120, sfx: ['whoosh', 'roar'] }, { ...impactFrame(460, [650, 470], 180, 'heavy', { sfx: ['punch', 'chain'], vfx: [{ type: 'goldSparks', at: [650, 470], amount: 0.8 }], scar: { type: 'crater', at: [420, 30], size: 0.8 } }) }],
   }),
   // ------------------------------------------------------------- phase 2 ---
-  footwork('kaelen', 1050, { cameraAngle: 'macro_footwork' }),
+  // It comes on without hurrying. She swings, and there is no fire in it. He sees that, and he is already moving.
+  kinetic({
+    duration: 2400, ...DARK, ...lens('medium_two_shot', 700, { view: 8, sweep: [4, -6], y: 450, zoom: 1.05, to: { x: 640, zoom: 1.14 }, dur: 2000, ease: 'inOut' }),
+    cast: [
+      right(1320, { beast: 'stalk', keys: [{ at: 0, x: 1090, dur: 2100, ease: 'linear' }] }),
+      tala(460, { pose: 'kneel_exhausted', props: ['chakramA'], expression: 'pain', keys: [{ at: 260, pose: 'coil_anticipation', dur: 320, ease: 'out' }, { at: 700, pose: 'strikeAcross', expression: 'shout', dur: 90, ease: 'strike' }, { at: 1150, pose: 'kneel_exhausted', expression: 'shock', dur: 420, ease: 'inOut' }] }),
+      kaelen(60, { pose: 'stance_low_guard', expression: 'shock', keys: [{ at: 1250, pose: 'coil_anticipation', expression: 'angry', dur: 320, ease: 'out' }, { at: 1800, pose: 'dash_lean_blur', x: 230, dur: 560, ease: 'inOut', move: 'dash' }] }),
+    ],
+    cues: [
+      { at: 250, sfx: 'step', gain: 0.6, shake: 'light', vfx: { type: 'dust', at: [1130, 842], amount: 0.6 } },
+      { at: 700, sfx: ['whoosh', 'quench'], hitStop: 60, vfx: [{ type: 'ashBurst', at: 'tala.hand', amount: 0.9 }] },
+      { at: 1050, sfx: 'step', gain: 0.7, shake: 'light', vfx: { type: 'dust', at: [1010, 842], amount: 0.7 } },
+      { at: 1300, sfx: 'heartbeat' }, { at: 1800, sfx: ['step', 'whoosh'], vfx: { type: 'kickup', at: [70, 846], amount: 1 } },
+    ],
+  }),
   // Unang Anyo: a hand in her collar, his shoulder in her place, and the blade already turning.
   kinetic({
     duration: 2300, ...DARK, ...lens('low_angle_hero', 600, { view: -30, sweep: [-20, 10], y: 430, zoom: 1.3, rot: -4, to: { x: 720, zoom: 1.14, rot: 2 }, dur: 1100, ease: 'out' }),
@@ -139,32 +197,47 @@ export const drakeHunt = moves([
       ...rescue.cues,
     ],
   }),
+  // It bought them ten breaths. He spends the first two getting her out of its reach.
+  kinetic({
+    duration: 2600, ...DARK, ...lens('wide_establishing', 900, { view: -10, y: 520, zoom: 1.02, to: { x: 560, zoom: 1.1 }, dur: 1900, ease: 'inOut' }),
+    cast: [
+      right(1420, { beast: 'reel', keys: [{ at: 700, beast: 'stalk', dur: 500 }, { at: 1500, beast: 'listen', dur: 300 }] }),
+      tala(820, { pose: 'dash_lean_blur', turn: -0.85, expression: 'shock', props: ['chakramA'], keys: [{ at: 0, x: 330, dur: 1500, ease: 'inOut', move: 'dash' }, { at: 1600, pose: 'heels', turn: 0.6, dur: 500 }] }),
+      kaelen(990, { pose: 'dash_lean_blur', turn: -0.85, expression: 'cold', keys: [{ at: 100, x: 500, dur: 1600, ease: 'inOut', move: 'dash' }, { at: 1800, pose: 'kneel', turn: 0.7, dur: 500 }] }),
+    ],
+    cues: [...[200, 460, 720, 980, 1240].map((at): Cue => ({ at, sfx: 'step', gain: 0.6 })), { at: 1500, sfx: 'click' }, { at: 2000, sfx: 'heartbeat' }],
+  }),
   {
+    ...DARK, ambience: 'silence', ...lens('medium_two_shot', 600, { view: -14, y: 520, zoom: 1.34, to: { x: 640, zoom: 1.46 } }),
+    cast: [...prowling('medium_two_shot', 0.36), tala(400, { pose: 'heels', expression: 'shock', turn: 0.6, props: ['chakramA'] }), kaelen(690, { pose: 'kneel', expression: 'cold', turn: -0.4, look: 0.6 })],
+    line: say('a1e3_f_kaelen_01', 'kaelen', 'cavern', 'Barely above a breath. Listening harder than they are.', 'Bulag ang mga halimaw na ito, Alya. Yabag natin ang naririnig nila, at ang init ng mahika mo ang sinusundan nila.', 'These beasts are blind, Alya. They only hear our footsteps and feel the heat of your magic.', { at: 300 }),
+  },
+        {
     ...DARK, ...lens('extreme_closeup', 460, { view: -96, y: 300, zoom: 1.9 }),
     cast: [tala(460, { expression: 'shock', turn: 0.7 })],
-    line: say('a1e2_s03_tala_08', 'tala', 'cavern', 'To herself, stunned. That footwork is taught in one place in the world.', 'Ang tindig na ’yan... sa mga bantay ng palasyo lang itinuturo ’yan.', 'That stance... it is taught only to the palace guard.', { ...ALYA, at: 250 }),
+    line: say('a1e2_s03_tala_08', 'tala', 'cavern', 'Back to back with him, stunned by his feet.', '...Ang tindig mo, at ang paraan ng paghinga mo... saan mo natutunan ang Unang Anyo ng Bantay-Araw ng Imperyo?!', '...The way you stand, the way you breathe... where did you learn the First Form of the Empire\'s Sun-Guard?!', { ...ALYA, at: 250 }),
     cues: [{ at: 0, sfx: 'heartbeat' }, { at: 1800, sfx: 'click' }],
   },
   // Back to back while the blind things circle and listen.
   kinetic({
     duration: 3400, ...DARK, ambience: 'silence', ...lens('high_angle_overlook', 800, { sweep: [-50, 50], y: 480, zoom: 1.02, to: { zoom: 1.2 }, ease: 'inOut' }),
     cast: [
-      left(330, { ...deep('high_angle_overlook', 0.72), scale: 0.52, keys: [{ at: 0, x: 560, dur: 3300, ease: 'linear' }, { at: 1300, beast: 'listen', dur: 300 }] }),
+      left(110, { ...deep('high_angle_overlook', 0.6), scale: 0.5, keys: [{ at: 0, x: 330, dur: 3300, ease: 'linear' }, { at: 1300, beast: 'listen', dur: 300 }] }),
       kaelen(735, { turn: -0.85, expression: 'cold', pose: 'stance_low_guard' }),
       tala(875, { expression: 'cold', pose: 'stance_low_guard' }),
-      right(1270, { scale: 0.6, y: 900, keys: [{ at: 0, x: 1090, dur: 3300, ease: 'linear' }, { at: 300, beast: 'listen', dur: 300 }, { at: 1500, beast: 'stalk', dur: 300 }] }),
+      right(1560, { scale: 0.62, y: 900, keys: [{ at: 0, x: 1340, dur: 3300, ease: 'linear' }, { at: 300, beast: 'listen', dur: 300 }, { at: 1500, beast: 'stalk', dur: 300 }] }),
     ],
     cues: [click(300, 'drake'), { at: 900, sfx: 'heartbeat' }, click(1300, 'drakeB'), { at: 1900, sfx: 'heartbeat' }, click(2500, 'drake', 1)],
   }),
   {
     ...DARK, ...lens('medium_two_shot', 800, { view: 150, sweep: [-6, 6] }),
-    cast: [kaelen(700, { pose: 'stance_low_guard', expression: 'cold', turn: 0.7 }), tala(910, { pose: 'guard', expression: 'neutral', turn: -0.6 })],
-    line: say('a1e2_s03_kaelen_02', 'kaelen', 'cavern', 'A smith seeing two pieces that fit. Fast, sure, a glint of play.', 'Kung gayon, bigyan natin sila ng makikita. Sa ’yo ang init. Sa akin ang tunog.', 'Then let us give them something to see. You take the heat. I\'ll take the sound.'),
+    cast: [...prowling('medium_two_shot'), kaelen(700, { pose: 'stance_low_guard', expression: 'cold', turn: 0.7 }), tala(910, { pose: 'guard', expression: 'neutral', turn: -0.6 })],
+    line: say('a1e2_s03_kaelen_02', 'kaelen', 'cavern', 'Fast and sure. A smith seeing two pieces that fit.', 'Itinuro lang ito sa akin ni Tandang Daki para hindi ako mapagod sa pagpupukpok! Ngayon, gamitin mo ang apoy mo na pain sa itaas. Ako ang bahala sa ilalim!', 'Old Daki only taught it to me so I would not tire at the anvil! Now use your fire as bait up above. I will take care of below!', {}),
     cues: [{ at: 200, sfx: 'glint', gain: 0.5 }],
   },
   {
     ...DARK, ...lens('extreme_closeup', 900, { view: 70, y: 275, zoom: 2.1, rot: 1 }), cast: [tala(900, { expression: 'smirk', turn: -0.6 })],
-    line: say('a1e2_s03_tala_09', 'tala', 'cavern', 'Dry, almost smiling. The first time she has trusted anyone in months.', 'Huwag mo akong bibiguin, panday.', 'Do not fail me, smith.', { ...ALYA, at: 200 }),
+    line: say('a1e2_s03_tala_09', 'tala', 'cavern', 'Fierce delight. The first time she has trusted anyone in months.', 'Matapang kang mag-utos sa akin, panday! Huwag kang magkakamali sa bagsak mo!', 'You are bold to give me orders, smith! Do not miss your stroke!', { ...ALYA, at: 200 }),
   },
   // ------------------------------------------------------------- phase 3 ---
   // A smith's note, struck into the rail. Every blind head swings to it.
@@ -182,12 +255,12 @@ export const drakeHunt = moves([
   }),
   // Up the wall, and then the wall runs out, and she keeps going.
   kinetic({
-    duration: 2500, ...FIRELIT, ...lens('worm_eye_cathedral', 620, { view: -20, sweep: [-14, 14], y: 470, zoom: 1.06, rot: 9, to: { x: 900, y: 400, zoom: 1, rot: -7 }, ease: 'inOut' }),
+    duration: 4300, ...FIRELIT, ...lens('worm_eye_cathedral', 620, { view: -20, sweep: [-14, 14], y: 470, zoom: 1.06, rot: 9, to: { x: 900, y: 400, zoom: 1, rot: -7 }, ease: 'inOut' }),
     cast: [tala(150, {
       pose: 'dash_lean_blur', eyeGlow: '#ff3a48', expression: 'shout', scale: 0.8, tilt: 90, y: 800, turn: -0.8,
       keys: [{ at: 0, y: 330, dur: 640, ease: 'linear', move: 'dash' }, { at: 640, x: 420, y: 120, tilt: 180, dur: 260, ease: 'linear' }, { at: 900, x: 1050, dur: 1300, ease: 'linear', move: 'dash' }, { at: 2060, pose: 'coil_anticipation', dur: 220 }],
     })],
-    line: say('a1e2_s03_tala_04', 'tala', 'cavern', 'A taunt thrown like a blade. Enjoying herself.', 'Dito, halimaw! Dito ang araw!', 'Here, beast! The sun is here!', { ...ALYA, at: 250 }),
+    line: say('a1e2_s03_tala_04', 'tala', 'cavern', 'A taunt thrown like a blade.', 'Tumingin kayo sa itaas, mga halimaw ng dilim!', 'Look up here, you beasts of the dark!', { ...ALYA, at: 250 }),
     cues: [
       ...[60, 260, 460, 700, 960, 1180, 1400, 1620, 1840].map((at): Cue => ({ at, sfx: 'step', gain: 0.8, vfx: { type: 'debris', at: 'tala.feet', amount: 0.35 } })),
       { at: 200, vfx: [{ type: 'trail', at: 'tala.hand', style: 'crimson', dur: 2100 }, { type: 'trail', at: 'tala.handB', style: 'crimson', dur: 2100 }] },

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { CHARACTERS } from '../data/characters';
 import { useEngine, useFrame, usePlayback } from '../engine/context';
+import { lineOf } from '../engine/continuity';
 import { ramp } from '../engine/math';
 
 export type SubMode = 'tl' | 'en' | 'both';
@@ -8,11 +9,11 @@ export type SubMode = 'tl' | 'en' | 'both';
 export function Subtitles({ mode, raised }: { mode: SubMode; raised: boolean }) {
   const engine = useEngine();
   const { index } = usePlayback();
-  const line = engine.beats[index].line;
+  const { line, carried } = lineOf(engine.beats, index);
   const box = useRef<HTMLDivElement>(null);
   // Timed by the story clock, so subtitles stay in step through pauses and scrubbing.
   useFrame((f) => {
-    if (box.current) box.current.style.opacity = String(ramp(f.elapsed, f.beat.line?.at ?? 150, 200));
+    if (box.current) box.current.style.opacity = String(carried ? 1 - ramp(f.elapsed, line!.over!, 350) : ramp(f.elapsed, f.beat.line?.at ?? 150, 200));
   });
   const style = line?.style ?? (line?.speaker ? 'dialogue' : 'narration');
   const who = line?.speaker ? CHARACTERS[line.speaker] : null;
@@ -21,7 +22,7 @@ export function Subtitles({ mode, raised }: { mode: SubMode; raised: boolean }) 
   const soft = style === 'narration' || style === 'thought';
 
   return (
-    <div className={`pointer-events-none absolute inset-x-0 flex justify-center px-[8cqw] transition-[bottom] duration-300 ${raised ? 'bottom-[17%]' : 'bottom-[7.5%]'}`} aria-live="polite">
+    <div className={`pointer-events-none absolute inset-x-0 flex justify-center px-[8cqw] transition-[bottom] duration-300 ${raised ? 'lifted bottom-[17%]' : 'bottom-[7.5%]'}`} aria-live="polite">
         {line && (
           <div
             key={index} ref={box} style={{ opacity: 0 }} className="subtitle max-w-[76cqw] text-center"

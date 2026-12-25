@@ -2,11 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Episode } from '../types/episode';
 import { AudioEngine } from '../engine/AudioEngine';
 import { EngineContext, VoiceContext, usePlayback } from '../engine/context';
+import { themeOf } from '../engine/continuity';
 import { PlaybackEngine, type FlatBeat } from '../engine/PlaybackEngine';
 import { VoiceEngine, type VoiceLang } from '../engine/VoiceEngine';
+import { TOUCH, goWide, leaveWide } from '../screen';
 import { useStored } from '../useStored';
 import { Controls } from './Controls';
 import { Stage } from './Stage';
+import { warmForge } from '../engine/stagePlaces';
 import { Subtitles, type SubMode } from './Subtitles';
 
 const NEXT_SUB: Record<SubMode, SubMode> = { both: 'tl', tl: 'en', en: 'both' };
@@ -14,6 +17,10 @@ const NEXT_SUB: Record<SubMode, SubMode> = { both: 'tl', tl: 'en', en: 'both' };
 interface Props { episode: Episode; onExit: () => void; onNext?: () => void }
 export function Player({ episode, onExit, onNext }: Props) {
   const engine = useMemo(() => new PlaybackEngine(episode), [episode]);
+  useEffect(() => {
+    const at = episode.scenes.find((s) => s.backdrop.id === 'black_cinder_forge');
+    return at && warmForge(!!at.backdrop.night);
+  }, [episode]);
   if (import.meta.env.DEV) (window as unknown as { crown: PlaybackEngine }).crown = engine;
   return <EngineContext.Provider value={engine}><PlayerView engine={engine} onExit={onExit} onNext={onNext} /></EngineContext.Provider>;
 }
@@ -36,17 +43,21 @@ function PlayerView({ engine, onExit, onNext }: { engine: PlaybackEngine } & Omi
     audio.current = a;
     a.unlock();
     const bed = (b: FlatBeat) => a.ambience(b.card ? 'silence' : b.ambience ?? b.scene.ambience);
+    const music = (b: FlatBeat) => a.music(themeOf(engine.beats, b.index));
     bed(engine.beats[0]);
+    music(engine.beats[0]);
     const bus = a.voiceBus!;
     const v = new VoiceEngine(bus.ctx, bus.out, (on) => a.duck(on));
     setVoice(v);
     engine.hold = v.holds;
-    const speak = (b: FlatBeat) => v.cue(b.line, engine.position() - b.start, engine.beats.slice(b.index + 1).filter((x) => x.line && x.line.style !== 'sound').slice(0, 2).map((x) => x.line!));
+    const speak = (b: FlatBeat, seek = false) => v.cue(b.line, engine.position() - b.start, engine.beats.slice(b.index + 1).filter((x) => x.line && x.line.style !== 'sound').slice(0, 2).map((x) => x.line!), seek);
     speak(engine.beats[0]);
     const offs = [
       engine.onCue((c) => { if (c.erosion) a.muffle(c.erosion); if (c.sfx) (Array.isArray(c.sfx) ? c.sfx : [c.sfx]).forEach((s) => a.sfx(s, c.gain ?? 1)); }),
       engine.onCut(bed),
+      engine.onCut(music),
       engine.onCut(speak),
+      engine.onLead((b) => v.lead(b.line!)),
       engine.onFrame((f) => v.tick(f.elapsed, engine.getSnapshot().playing)),
       engine.start(),
     ];
@@ -86,16 +97,18 @@ function PlayerView({ engine, onExit, onNext }: { engine: PlaybackEngine } & Omi
   }, [act, engine, onExit, setLang, setMuted, setSubs, wake]);
 
   const show = awake || !snap.playing;
-  const fullscreen = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void root.current?.requestFullscreen().catch(() => undefined); };
+  const fullscreen = () => { if (document.fullscreenElement) leaveWide(); else void goWide(TOUCH ? undefined : root.current ?? undefined); };
+  // A finger has no way to hover: the first tap brings the controls, the next one stops the picture.
+  const tap = () => { if (!TOUCH || show || snap.mode === 'step') act(); wake(); };
 
   return (
     <VoiceContext.Provider value={voice}>
-    <div ref={root} className={`fixed inset-0 bg-black ${show ? '' : 'cursor-none'}`} onPointerMove={wake}>
+    <div ref={root} className={`player fixed bg-black ${show ? '' : 'cursor-none'}`} onPointerMove={(e) => { if (e.pointerType === 'mouse' || show) wake(); }}>
       <div className="absolute inset-0 grid place-items-center overflow-hidden">
-      <div className="stage relative overflow-hidden" onClick={() => { act(); wake(); }}>
+      <div className="stage relative overflow-hidden" onClick={tap}>
         <Stage />
         <Subtitles mode={subs} raised={show} />
-        {snap.mode === 'step' && snap.held && !snap.ended && <p className="held absolute bottom-[1.4%] right-[3%] text-[clamp(11px,1.3cqw,20px)] text-[#ffcf7a]">Space o click para magpatuloy</p>}
+        {snap.mode === 'step' && snap.held && !snap.ended && <p className="held absolute bottom-[1.4%] right-[3%] text-[clamp(11px,1.3cqw,20px)] text-[#ffcf7a]">{TOUCH ? 'Pindutin para magpatuloy' : 'Space o click para magpatuloy'}</p>}
         {snap.ended && (
           <div className="absolute inset-0 z-10 grid place-items-center bg-black/70" onClick={(e) => e.stopPropagation()}>
             <div className="flex flex-wrap justify-center gap-3">

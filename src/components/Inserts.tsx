@@ -132,6 +132,35 @@ function Quench() {
   );
 }
 
+/** Hot ginger tea, poured. Bread and sweet potato beside it. */
+function Salabat() {
+  const bun = (x: number, y: number, s: number) => (
+    <g transform={`translate(${x} ${y}) scale(${s})`}><ellipse rx={150} ry={104} fill="#c06f2c" stroke="#0a0607" strokeWidth={9} /><ellipse cx={-14} cy={-26} rx={112} ry={62} fill="#efae58" /><path d="M-84,-22 Q-6,-84 86,-26" fill="none" stroke="#8a4a1c" strokeWidth={9} strokeLinecap="round" /><path d="M-92,-46 Q-60,-76 -20,-80" fill="none" stroke="#fff0c4" strokeWidth={8} strokeLinecap="round" /></g>
+  );
+  return (
+    <Frame16x9 bg="#1c0e08">
+      <G tf={(t) => `translate(800 450) scale(${1.02 + t * 0.00002}) translate(-800 -450)`}>
+        <path d="M-60,470 L1660,470 L1660,960 L-60,960Z" fill="#8a5430" /><path d="M-60,590 H1660 M-60,740 H1660" stroke="#4a2917" strokeWidth={8} /><path d="M-60,470 H1660" stroke="#0a0607" strokeWidth={10} />
+        <G o={(_, time) => 0.7 * flicker(time)}><ellipse cx={1500} cy={180} rx={900} ry={560} fill="url(#i-heat)" /></G>
+        <path d="M120,760 Q520,560 1500,640 Q1560,760 1180,850 Q500,930 120,760Z" fill="#3f7a3a" stroke="#0a0607" strokeWidth={9} /><path d="M130,762 Q700,690 1500,660" stroke="#8cc063" strokeWidth={9} fill="none" />
+        {bun(1130, 560, 0.86)}{bun(1390, 590, 0.9)}{bun(1250, 690, 1)}
+        <g transform="translate(330 690) rotate(-8)"><path d="M-190,10 C-130,-96 90,-104 190,-10 C100,74 -120,80 -190,10Z" fill="#8c3f52" stroke="#0a0607" strokeWidth={9} /><path d="M-120,-34 Q0,-76 110,-40" stroke="#d98a98" strokeWidth={8} fill="none" strokeLinecap="round" /><ellipse cx={168} cy={-6} rx={34} ry={48} fill="#ffb347" stroke="#0a0607" strokeWidth={8} /></g>
+        {/* The stream, then the cup in front of it. */}
+        <G o={(t) => ramp(t, 260, 160) * (1 - ramp(t, 2500, 200))} tf={(_, time) => `translate(${Math.sin(time * 0.02) * 2} 0)`}><path d="M716,276 C756,320 762,400 760,600 L786,600 C790,380 786,320 744,256Z" fill="#e8962e" stroke="#7a3d10" strokeWidth={5} /><path d="M740,296 C770,360 772,420 771,590" stroke="#ffe2a0" strokeWidth={6} fill="none" /></G>
+        <path d="M600,520 L950,520 C950,700 890,800 850,808 L700,808 C660,800 600,700 600,520Z" fill="#c9b08a" stroke="#0a0607" strokeWidth={10} /><path d="M820,522 L948,522 C948,700 888,796 850,804 L790,804Z" fill="#8f764c" />
+        <ellipse cx={775} cy={520} rx={175} ry={46} fill="#4a2a14" stroke="#0a0607" strokeWidth={10} />
+        <G tf={(t) => { const k = ramp(t, 380, 2100); return `translate(775 ${540 - k * 18}) scale(${0.55 + k * 0.4} ${0.55 + k * 0.4})`; }}><ellipse rx={168} ry={42} fill="#e08f2c" /><ellipse cx={-40} cy={-8} rx={80} ry={14} fill="#ffce73" /></G>
+        <G o={(t) => ramp(t, 260, 160) * (1 - ramp(t, 2500, 200))} tf={(_, time) => `translate(772 528) scale(${1 + 0.16 * Math.sin(time * 0.03)})`}><ellipse rx={52} ry={14} fill="none" stroke="#fff0c4" strokeWidth={6} /></G>
+        {/* The kettle, tipping in and away again. */}
+        <G tf={(t) => { const k = ramp(t, 0, 320, 'inOut') * (1 - ramp(t, 2480, 420, 'inOut')); return `translate(${430 - (1 - k) * 120} ${176 - (1 - k) * 260}) rotate(${6 + k * 20})`; }}>
+          <path d="M-190,-120 C-300,-20 -230,170 -110,176 L130,176 C240,150 250,0 170,-120Z" fill="#4a2a22" stroke="#0a0607" strokeWidth={11} /><path d="M176,-30 L330,-60 L322,-16 L204,70Z" fill="#4a2a22" stroke="#0a0607" strokeWidth={10} /><path d="M-190,-126 H176" stroke="#2b1712" strokeWidth={30} /><path d="M-170,-60 C-220,20 -190,110 -130,140" stroke="#b8683a" strokeWidth={10} fill="none" strokeLinecap="round" />
+        </G>
+        {[0, 1, 2, 3].map((i) => <G key={i} o={(t, time) => ramp(t, 700, 900) * 0.5 * Math.sin((((time * 0.0003 + i / 4) % 1)) * Math.PI)} tf={(_, time) => `translate(${690 + i * 58 + Math.sin(time * 0.0016 + i) * 18} ${500 - ((time * 0.0003 + i / 4) % 1) * 330})`}><path d="M0,0 Q-34,-54 4,-104 Q38,-150 6,-200" stroke="#fff4e2" strokeWidth={20} fill="none" strokeLinecap="round" /></G>)}
+      </G>
+    </Frame16x9>
+  );
+}
+
 function AshBlood() {
   return (
     <Frame16x9 bg="#040304">
@@ -437,7 +466,7 @@ function EyeCutIn({ spec }: { spec: InsertSpec }) {
 
 export function Insert({ spec }: { spec: InsertSpec }) {
   const body = {
-    forging: <Forging spec={spec} />, quench: <Quench />, 'ash-blood': <AshBlood />, 'signet-ring': <SignetRing />, eyes: <EyesCloseUp spec={spec} />,
+    salabat: <Salabat />, forging: <Forging spec={spec} />, quench: <Quench />, 'ash-blood': <AshBlood />, 'signet-ring': <SignetRing />, eyes: <EyesCloseUp spec={spec} />,
     'thermal-flaw': <ThermalFlaw spec={spec} />, duet: <Duet spec={spec} />, 'blade-hum': <BladeHum />, chains: <ChainsTwitch />, ...storyInsert(spec), ...combatInsert(spec), ...arc2Insert(spec), ...northInsert(),
     strips: <Strips spec={spec} />, standoff: <Standoff spec={spec} />, 'eye-cutin': <EyeCutIn spec={spec} />,
   }[spec.id];

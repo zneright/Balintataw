@@ -14,6 +14,7 @@ garbled or cut short, is spoken again.
 """
 import hashlib, json, math, os, re, shutil, subprocess, sys, time
 from pathlib import Path
+from moods import MOODS, feel
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path(os.environ.get('CROWN_VOICES', Path.home() / 'crown-voices'))
@@ -45,12 +46,26 @@ CAST = {
     'champion': ('A huge Filipino warrior, extremely deep, heavy, slow bass voice, stern and tired', 'Marami na akong nakaharap sa buhanging ito. Wala ni isa sa kanila ang nakauwi.', (68, 98)),
     'envoyEarth': ('A Filipino merchant envoy near sixty, dry gravelly male voice, careful, speaking low across a dinner table', 'Tatlong nayon na ang naabo sa hangganan, at wala ni isang korona ang nagsalita.', (92, 128)),
     'envoyNature': ('A Filipino woman of forty five, a forest noblewoman, low smoky female voice, shrewd and calm', 'Kapag tahimik ang gubat, kaibigan, ibig sabihin ay may nangangaso.', (165, 205)),
+    'bato': ('A twenty year old Filipino noblewoman and master smith, warm, confident, bright medium female voice, natural acting', 'Napakaganda ng pagkakagawa ng bakal na ito. Sino ang panday na gumawa nito?', (175, 235)),
+    'alonzo': ('An old Filipino high chancellor of seventy, formal, clear, dignified, measured elderly male voice, natural acting', 'Mga maharlika at mandirigma, lumapit kayo sa harap ng Konseho at ipahayag ang inyong pangalan.', (100, 145)),
+    'lawin': ('An old Filipino chieftain of seventy, weathered, warm, rough and strong elderly male voice, natural acting', 'Matagal na naming hinihintay ang araw na ito, Kamahalan. Handa ang aming mga mandirigma.', (95, 140)),
+    'malakor': ('A Filipino warlord of forty, thunderous, harsh, deep powerful male voice, cruel and sure of himself, natural acting', 'Walang nakakatakas sa aking bagyo. Lumuhod ka, o durugin kita.', (78, 115)),
+    'bagwis': ('A Filipino usurper lord of fifty five, thin, cold, silky, bitter male voice, natural acting', 'Akin ang tronong ito. Hindi ko ito ibibigay sa anak ng aking kapatid.', (105, 150)),
+    'reyna': ('A Filipino queen of forty two, regal, icy, low elegant female voice, commanding and controlled, natural acting', 'Ang dagat ay hindi humihingi ng pahintulot, anak. Kinukuha nito ang nararapat dito.', (155, 210)),
+    'gubat': ('A Filipino druid of forty, sly, dry, slithering tenor male voice, amused and dangerous, natural acting', 'Hindi ninyo naririnig ang mga ugat sa ilalim ng inyong mga paa. Ngunit naririnig nila kayo.', (115, 160)),
+    'kapitan': ('A Filipino sea captain of forty five, gruff, loud, humorous rough male voice, natural acting', 'Ginto muna bago tayo maglayag, kaibigan! Walang libre sa barko ko!', (90, 130)),
     'lakan': ('A twenty year old Filipino warrior prince, big and broad, very deep, warm, resonant bass voice, steady and kind, slow and heavy, natural acting', 'Matibay ang bundok, kaibigan. Habang nakatayo ako rito, walang makadadaan sa likod ko.', (88, 120)),
     'hiraya': ('A nineteen year old Filipino huntress of the forest, low clear alert young female voice, serious, few words, natural acting', 'Dahan-dahan sa bawat hakbang. Nakikinig ang mga ugat sa ilalim ng inyong mga paa.', (185, 228)),
     'amihan': ('A very old Filipino priestess in her eighties, dry, thin, wise elderly female voice, slow and dignified, natural acting', 'Matanda na ako, apo. Nakita ko nang umusbong at mamatay ang isang libong puno.', (150, 200)),
     'magiting': ('A Filipino emperor of sixty, grand, noble, deep commanding male voice, dignified, weary, natural acting', 'Mabigat ang korona, at mas mabigat ang mga pangalang nakaukit sa loob nito.', (92, 125)),
     'karimlan': ('A noble Filipino king of forty, deep, sincere, sorrowful dark baritone voice, calm and brave, natural acting', 'Hindi kaaway ang dilim, kaibigan. Doon nagpapahinga ang lahat ng liwanag.', (90, 122)),
     'bathala': ('A gentle ancient Filipino sky god, vast, warm, very deep and calm fatherly male voice, slow, solemn', 'Mga anak ko, sa bawat patak ng ulan ay naroon ang aking pagmamahal.', (78, 108)),
+    'guard': ('A Filipino soldier of thirty, plain, tired, obedient rough male voice, natural acting', 'Opo, Kapitan. Nakasara na ang lahat ng daan palabas ng bayan.', (110, 150)),
+    'assassin': ('A Filipino assassin, dry, cold, low and toneless male voice behind a mask, unhurried, natural acting', 'Walang personalan. Trabaho lang ito. Isa lang ang kailangan naming iuwi.', (95, 135)),
+    'harpy': ('A Filipino woman warrior of thirty, fierce, sharp, proud strong female voice, natural acting', 'Sa amin ang himpapawid na ito. Bumaba kayo, o ibababa namin kayo.', (190, 250)),
+    'warden': ('A huge armored Filipino jailer, hollow, heavy, slow deep male voice, natural acting', 'Walang nakakalabas sa kuta na ito. Bumalik ka sa selda mo.', (75, 108)),
+    'executioner': ('A Filipino executioner, very deep, slow, weary heavy male voice, natural acting', 'Yumuko ka na. Mas madali kapag hindi ka lumalaban.', (72, 105)),
+    'dalaya': ('A Filipino princess of twenty eight, warm, brave, low clear female voice full of longing, natural acting', 'Babalik ako, Kuya. Tatawid ako ng dagat, pero babalik ako.', (175, 220)),
     'ina': ('A Filipino mother of thirty five, warm, tender, loving, soft low female voice, speaking to her sleeping child', 'Matulog ka na, anak ko. Nandito lang ako sa tabi mo hanggang umaga.', (175, 215)),
     'haligi': ('An ageless androgynous voice, hushed, hollow, solemn, very close to the ear', 'Narinig ko ang iyong dugo. Matagal na kitang hinihintay sa ilalim ng bato.', (145, 215)),
 }
@@ -78,6 +93,8 @@ def spoken(text):
 def acted(line):
     """The direction the actor is given."""
     said = line['direction'].rstrip('.')
+    mood = feel(line)
+    if mood: return ', '.join([MOODS[mood[0]][0], *([mood[1]] if mood[1] else []), *(['clear full voice, never whispering'] if line['who'] in FULL else [])])
     if line['who'] not in FULL: return said
     kept = [s for s in re.split(r'(?<=[.!?])\s+', said) if not HUSH.search(s)]
     return '. '.join([FULL[line['who']], *kept]).rstrip('.')
@@ -89,10 +106,11 @@ def chosen():
 
 def stamp(line, voices):
     voice = voices.get(line['who'])
+    if voice and feel(line): return hashlib.sha1('|'.join([voice['id'], repr(MOODS[feel(line)[0]]), acted(line), spoken(line['text'])]).encode()).hexdigest()[:12]
     return voice and hashlib.sha1('|'.join([voice['id'], acted(line) if line['who'] in FULL else line['direction'], spoken(line['text'])]).encode()).hexdigest()[:12]
 
 
-def polish(wav, rate, style):
+def polish(wav, rate, style, louder=0):
     """Trim silence, level by loudness, keep peaks clean, and soften the edges."""
     import numpy as np
     wav = np.asarray(wav, dtype=np.float32).squeeze()
@@ -103,7 +121,7 @@ def polish(wav, rate, style):
         wav = wav[max(0, loud[0] - int(rate * 0.04)):loud[-1] + int(rate * 0.14)]
         env = np.sqrt(np.convolve(wav ** 2, np.ones(n) / n, 'same') + 1e-12)
     rms = np.sqrt(np.mean(wav[env > env.max() * 0.1] ** 2))
-    wav = wav * (10 ** ((-19 + LEVEL.get(style, 0)) / 20) / rms)
+    wav = wav * (10 ** ((-19 + LEVEL.get(style, 0) + louder) / 20) / rms)
     wav = np.where(np.abs(wav) > 0.7, np.sign(wav) * (0.7 + 0.27 * np.tanh((np.abs(wav) - 0.7) / 0.27)), wav)
     f = int(rate * 0.012)
     wav[:f] *= np.linspace(0, 1, f)
@@ -116,10 +134,10 @@ def model():
     return load()
 
 
-def speak(m, text, seed, **kw):
+def speak(m, text, seed, cfg=2.0, **kw):
     import torch
     torch.manual_seed(seed)
-    return m.generate(text=text, cfg_value=2.0, inference_timesteps=10, max_len=400, **kw)
+    return m.generate(text=text, cfg_value=cfg, inference_timesteps=10, max_len=400, **kw)
 
 
 def cast(only):
@@ -155,6 +173,41 @@ def cast(only):
         print(f'{who}: seed {seed}, {hz:.0f} Hz (part asks for {lo}-{hi})', flush=True)
 
 
+def lacking(wav, rate, text, voice, mood, clear):
+    """How far a take is from the feeling asked for. Being unlike the character, unclear or cut short counts most."""
+    from pitch import clarity, measure
+    _, _, shift, least, speed, _ = MOODS[mood]
+    secs = len(wav) / rate
+    hz, spread, _ = measure(wav, rate)
+    pace = len(text) / secs
+    drift = 12 * math.log2(hz / voice['hz']) if hz else 0
+    tone = clarity(wav, rate)[0]
+    miss = 0 if hz else 20
+    miss += 2 * (max(0, drift - max(6, shift + 4)) + max(0, min(-4, shift - 4) - drift))
+    miss += (max(0, pace - 23) * 2 + max(0, 5.5 - pace) * 2) if len(text) > 12 else max(0, secs - 4) * 2
+    miss += max(0, min(clear, 5.0) - tone) * 0.8
+    miss += abs(drift - shift) * 0.35 + max(0, least - spread) * 0.9 + max(0, spread - 13) * 0.4 + abs(pace - speed) * 0.12
+    return miss, secs, hz, drift, pace, tone, spread
+
+
+def in_mood(m, who, mood, voice):
+    """The character already feeling it: a sample made once, and followed by every line in that mood."""
+    import soundfile as sf
+    told, sample, *_ = MOODS[mood]
+    path = CAST_DIR / 'moods' / f"{who}-{mood}-{hashlib.sha1((voice['id'] + told + sample).encode()).hexdigest()[:8]}.wav"
+    if path.exists(): return path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rate, best = m.tts_model.sample_rate, None
+    for go in range(4):
+        wav = polish(speak(m, f'({told}){sample}', voice['seed'] + go * 733, cfg=2.6, reference_wav_path=str(CAST_DIR / f'{who}.wav')), rate, 'dialogue')
+        got = lacking(wav, rate, sample, voice, mood, CLEAR.get(who, 5.0))
+        if best is None or got[0] < best[0][0]: best = (got, wav)
+        if best[0][0] < 1: break
+    sf.write(path, best[1], rate)
+    print(f'  {who} {mood}: {best[0][3]:+.1f} from calm, moves {best[0][6]:.1f}, off by {best[0][0]:.1f}', flush=True)
+    return path
+
+
 def lines(only):
     import soundfile as sf
     from pitch import clarity, measure
@@ -163,6 +216,7 @@ def lines(only):
     stale = lambda l: done.get(l['id']) != stamp(l, voices) or not (OUT / f"{l['id']}.mp3").exists()
     near = lambda l: not only or any(l['id'].split('/')[-1].startswith(o) for o in only)
     todo = [l for l in load_lines() if l['who'] in voices and (l['id'] in only or near(l) and stale(l))]
+    todo.sort(key=lambda l: l['id'].startswith('en/'))  # all of the Tagalog first
     print(len(todo), 'lines to speak', flush=True)
     if not todo: return
     (OUT / 'en').mkdir(parents=True, exist_ok=True)
@@ -172,6 +226,20 @@ def lines(only):
         t = time.time()
         text, voice = spoken(l['text']), voices[l['who']]
         best = None
+        mood = feel(l)
+        if mood:
+            ref = in_mood(m, l['who'], mood[0], voice)
+            for go in range(3, 9) if l['id'] in only else range(3):
+                wav = polish(speak(m, f"({acted(l)}){text}", voice['seed'] + go * 1009, cfg=2.4, reference_wav_path=str(ref)), rate, l['style'], MOODS[mood[0]][5])
+                got = lacking(wav, rate, text, voice, mood[0], CLEAR.get(l['who'], 5.0))
+                if best is None or got[0] < best[0][0]: best = (got, wav)
+                if l['id'] not in only and (best[0][0] < 2.6 or go and best[0][0] < 5): break  # a third try only for a take that is truly off
+            (miss, secs, hz, drift, pace, tone, spread), wav = best
+            sf.write(OUT / f"{l['id']}.mp3", wav, rate, format='MP3')
+            done[l['id']] = stamp(l, voices)
+            MANIFEST.write_text(json.dumps(done, indent=0, sort_keys=True))
+            print(f"{i + 1}/{len(todo)} {l['id']} {mood[0]}: {secs:.1f} s, {drift:+.1f}, moves {spread:.1f}, {pace:.0f} letters/s, tone {tone:.1f}, off {miss:.1f}{' LISTEN' if miss > 5 else ''}, made in {time.time() - t:.0f} s", flush=True)
+            continue
         # A line asked for by name gets six takes nobody has heard yet.
         for go in range(3, 9) if l['id'] in only else range(3):
             wav = speak(m, f"({acted(l)}){text}", voice['seed'] + go * 1009, reference_wav_path=str(CAST_DIR / f"{l['who']}.wav"))

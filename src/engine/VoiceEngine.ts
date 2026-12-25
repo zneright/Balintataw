@@ -11,7 +11,7 @@ import { clamp } from './math';
  */
 export type VoiceLang = 'tl' | 'en';
 interface Clip { el: HTMLAudioElement; url: string }
-interface Current { line: Line; offset: number; clip: Clip | null; started: boolean; done: boolean }
+interface Current { line: Line; offset: number; clip: Clip | null; started: boolean; done: boolean; /** Heard before its shot is seen. */ early?: boolean }
 
 interface Room {
   /** Tail length in seconds, and how sharply it decays. */
@@ -32,6 +32,7 @@ const ROOMS: Record<AcousticEnv, Room> = {
   forge: { secs: 0.75, decay: 4, pre: 7, damp: 0.5, early: [[11, 0.5], [19, 0.35], [31, 0.25]], dry: 1, wet: 0.2, low: 85, high: 11000 },
   cavern: { secs: 3.4, decay: 2.6, pre: 46, damp: 0.72, early: [[62, 0.45], [118, 0.3], [205, 0.22]], dry: 0.92, wet: 0.42, low: 80, high: 9500 },
   open_sky: { secs: 0.5, decay: 6, pre: 18, damp: 0.35, early: [[240, 0.16]], dry: 1, wet: 0.09, low: 110, high: 14000 },
+  storm_plaza: { secs: 1.6, decay: 3.4, pre: 30, damp: 0.6, early: [[88, 0.3], [171, 0.2]], dry: 1, wet: 0.2, low: 110, high: 10500 },
   whisper_mind: { secs: 2.1, decay: 2.2, pre: 0, damp: 0.3, early: [], swell: true, dry: 0.8, wet: 0.6, low: 170, high: 7200 },
 };
 
@@ -86,11 +87,19 @@ export class VoiceEngine {
   /** True while an actor is audible. */
   get speaking() { const c = this.cur; return this.ctx.state === 'running' && !!c?.clip && c.started && !c.done && !c.clip.el.paused; }
   /** A beat may not cut away in the middle of a sentence, nor on its very last syllable. */
-  holds = () => this.speaking || performance.now() < this.breath;
+  holds = () => {
+    const c = this.cur;
+    if (c?.early) return false;
+    if (this.speaking && c?.line.over && c.clip && c.clip.el.duration - c.clip.el.currentTime < c.line.over / 1000) return false;
+    return this.speaking || performance.now() < this.breath;
+  };
   private breath = 0;
 
   /** The picture has cut to a new line (or to none). `elapsed` is where in the beat we landed. */
-  cue(line: Line | undefined, elapsed: number, upcoming: Line[] = []) {
+  cue(line: Line | undefined, elapsed: number, upcoming: Line[] = [], seek = false) {
+    if (this.cur?.early && this.cur.line === line && !seek) { this.cur.early = false; upcoming.forEach((l) => void this.clip(l)); return; }
+    // The end of a sentence may be heard over the next face.
+    if (!line && !seek && this.cur?.line.over && this.speaking) { upcoming.forEach((l) => void this.clip(l)); return; }
     this.cur?.clip?.el.pause();
     this.cur = null;
     this.breath = 0;
@@ -102,6 +111,14 @@ export class VoiceEngine {
     upcoming.forEach((l) => void this.clip(l));
   }
 
+  /** J-cut: the next shot's voice starts now. Never over somebody who is still talking. */
+  lead(line: Line) {
+    if (this.speaking) return;
+    this.breath = 0;
+    this.cur = { line, offset: 0, clip: null, started: false, done: false, early: true };
+    this.load(this.cur);
+  }
+
   /** Once per drawn frame. */
   tick(elapsed: number, playing: boolean) {
     const c = this.cur;
@@ -109,7 +126,7 @@ export class VoiceEngine {
       const { el } = c.clip;
       if (!playing) el.pause();
       else if (!c.started) {
-        if (elapsed >= (c.line.at ?? 150)) {
+        if (c.early || c.line.lead || elapsed >= (c.line.at ?? 150)) {
           c.started = true;
           if (c.offset < (el.duration || Infinity)) { el.currentTime = c.offset; this.play(c); } else c.done = true;
         }
@@ -143,7 +160,8 @@ export class VoiceEngine {
 
   private measure(on: boolean) {
     let target = 0;
-    if (on) {
+    // Nobody in the old picture mouths the words of the next one.
+    if (on && !this.cur?.early) {
       this.analyser.getFloatTimeDomainData(this.samples);
       let sum = 0;
       for (const v of this.samples) sum += v * v;

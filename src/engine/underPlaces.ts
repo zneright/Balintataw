@@ -128,9 +128,9 @@ function crateBlock(sp: Space, x: number, z: number, s: number, marked: boolean)
   });
 }
 /** An ore cart on its side. Something has bitten the axle through. */
-function cart(sp: Space) {
-  sp.plane(230, (c) => {
-    c.translate(520, 0); c.rotate(-0.24);
+function cart(sp: Space, x0 = 520, z = 230, k = 1) {
+  sp.plane(z, (c) => {
+    c.translate(x0, 0); c.scale(k, k); c.rotate(-0.24 / k);
     poly(c, [[-170, -60], [-150, -210], [150, -210], [176, -60]], '#39313a'); poly(c, [[-170, -60], [-150, -210], [-120, -210], [-134, -60]], '#6d616b');
     brush(c, [[-170, -60], [-150, -210], [0, -214], [150, -210], [176, -60], [0, -56], [-170, -60]], 11);
     for (const x of [-90, 0, 90]) stroke(c, x, -206, x * 1.08, -62, 7);
@@ -138,7 +138,7 @@ function cart(sp: Space) {
     for (const q of [0, 44, 88]) { brush(c, [[-60 + q, -200], [-34 + q, -150], [-30 + q, -84]], 17, '#0a0608', q); brush(c, [[-54 + q, -198], [-28 + q, -150], [-24 + q, -86]], 5, '#c9d4e4', q); }
     for (const x of [-104, 96]) { disc(c, x, -40, 50, INK); disc(c, x, -40, 41, '#4a4450'); disc(c, x, -40, 13, INK); for (let i = 0; i < 5; i++) stroke(c, x, -40, x + Math.cos(i * 1.26) * 38, -40 + Math.sin(i * 1.26) * 38, 6, '#1c181f'); }
     c.fillStyle = '#7a7480'; c.fillRect(-90, -46, 78, 13); poly(c, [[-12, -48], [4, -40], [-4, -32], [-14, -33]], '#cfd4de'); c.fillStyle = '#7a7480'; c.fillRect(34, -40, 66, 13); poly(c, [[34, -42], [16, -30], [28, -26]], '#cfd4de');
-  }, 520);
+  }, x0);
 }
 /** Tala's perch: pit-props and planks on the actors' own line, right of the light. */
 const scaffoldArt = () => bitmap('scaffold', 620, 760, (c) => {
@@ -200,7 +200,7 @@ function mines(s: Shot) {
       lit(c, () => glow(c, x, -70 * k, 260 * k, '110,200,255', 0.55 * pulse));
     }, x) });
     if (spec.crates) for (const [x, z, k, m] of [[180, 330, 1.25, 1], [470, 420, 1, 1], [250, 380, 0, 0], [1480, 360, 1.2, 1], [-260, 120, 1.3, 1], [-420, -300, 1.2, 1], [2050, 260, 1.3, 1], [1080, -900, 1.2, 0], [700, -980, 1.3, 1]]) if (k) things.push({ x, z, draw: () => crateBlock(sp, x, z, k, !!m) });
-    things.push({ x: 520, z: 230, near: 90, draw: () => { if (!spec.crates) cart(sp); } });
+    things.push({ x: 520, z: 230, near: 90, draw: () => { if (!spec.crates && !spec.cover) cart(sp); } });
     inOrder(sp, things);
     if (spec.scaffold) sp.plane(0, (c) => c.drawImage(scaffoldArt(), 1010, -740), 1320);
     lit(ctx, () => {
@@ -224,7 +224,7 @@ function mines(s: Shot) {
 }
 
 /* The smugglers' mouth: a crawl of a tunnel behind Daki's water trough. */
-const MOUTH = { x0: 560, x1: 1040, h: 730, z: 420 };
+const MOUTH = { x0: 560, x1: 1040, h: 845, z: 420 };
 const mouthRock = () => bitmap('mouth-rock', 2000, 900, (c) => {
   const r = rng(88);
   c.fillStyle = '#0c0a0d'; c.fillRect(0, 0, 2000, 900);
@@ -248,7 +248,7 @@ function mouth(s: Shot) {
   onStage(ctx, cam, lensOf(s), (sp) => {
     wipe(ctx, '#050407');
     const x0 = -260; const x1 = 1860; const back = MOUTH.z; const front = -1700; const top = 960;
-    slabs(sp, { x0, x1, z0: front, z1: back + 500, w: 190, d: 140, near: [40, 33, 36], far: [30, 26, 32], seed: 41, joint: '#070508', sheen: shut < 1 ? [190, 96, 46] : [54, 82, 110], lightX: 800 });
+    slabs(sp, { x0, x1, z0: front, z1: back + 500, w: 190, d: 140, near: [92, 74, 70], far: [54, 45, 52], seed: 41, joint: '#120c10', sheen: shut < 1 ? [220, 122, 60] : [96, 132, 168], lightX: 800 });
     sp.face([[x0, top, back], [x1, top, back], [x1, top, front], [x0, top, front]], '#0a080b');
     const [ex, ez] = sp.eye;
     if (ez < back) {
@@ -270,6 +270,7 @@ function mouth(s: Shot) {
 const mineFront = (s: Shot) => {
   // Once shut it is simply part of the wall behind them.
   if (s.spec.mouth && s.spec.slabAt !== undefined && s.spec.slabAt >= 0) slab(s);
+  if (s.spec.cover) onStage(s.ctx, s.cam, lensOf(s), (sp) => { sp.ctx.save(); sp.ctx.filter = 'brightness(.42)'; cart(sp, 470, -70, 1.55); sp.ctx.restore(); }, s.view);
 };
 const slab = (s: Shot) => {
   // The slab closes over whoever is standing on the far side of it.
@@ -278,6 +279,8 @@ const slab = (s: Shot) => {
     if (sp.eye[1] > MOUTH.z) return;
     const w = MOUTH.x1 - MOUTH.x0 + 60;
     const x = MOUTH.x1 + 40 - w * shut;
+    // The stone over the opening is nearer to us than anybody in it.
+    if (shut < 1) sp.face([[MOUTH.x0 - 6, MOUTH.h, MOUTH.z], [MOUTH.x1 + 6, MOUTH.h, MOUTH.z], [MOUTH.x1 + 6, 960, MOUTH.z], [MOUTH.x0 - 6, 960, MOUTH.z]], '#1d1920', 8);
     if (shut > 0) {
       sp.ctx.save();
       const [ax, ay] = sp.p(MOUTH.x0, MOUTH.h, MOUTH.z); const [bx, by] = sp.p(MOUTH.x1, 0, MOUTH.z);
@@ -530,9 +533,9 @@ export function discEdge(sp: Space, tone: [string, string]) {
 /** Six stone chains hold the sanctum in the dark. Five gave way long ago. */
 export function sixChains(sp: Space, t: number): Thing[] {
   return Array.from({ length: 6 }, (_, k): Thing[] => {
-    const a = (k / 6) * TAU + 0.52; const whole = k === 1; const n = whole ? 11 : 4 + (k % 3);
-    const at = (i: number): [number, number, number] => { const u = i / 10; const d = DISC.r - 60 + u * 1900; const sag = whole ? 0 : u * u * 900; return [DISC.x + Math.cos(a) * d, 60 + u * 1900 - sag + Math.sin(t * 0.0006 + k + i * 0.4) * 10 * i * 0.4, DISC.z + Math.sin(a) * d]; };
-    return Array.from({ length: n }, (_, i) => { const [p, q] = [at(i), at(i + 1)]; return { x: (p[0] + q[0]) / 2, z: (p[2] + q[2]) / 2, near: 200, draw: () => hungLink(sp, p, q, i, 330, STONE, 'stone') }; });
+    const a = (k / 6) * TAU + 0.52; const whole = k === 1; const n = whole ? 11 : 2 + (k % 2);
+    const at = (i: number): [number, number, number] => { const u = i / 10; const d = DISC.r + 420 + u * 2300; const sag = whole ? 0 : u * u * 900; return [DISC.x + Math.cos(a) * d, 60 + u * 1900 - sag + Math.sin(t * 0.0006 + k + i * 0.4) * 10 * i * 0.4, DISC.z + Math.sin(a) * d]; };
+    return Array.from({ length: n }, (_, i) => { const [p, q] = [at(i), at(i + 1)]; return { x: (p[0] + q[0]) / 2, z: (p[2] + q[2]) / 2, near: 200, draw: () => hungLink(sp, p, q, i, 210, STONE, 'stone') }; });
   }).flat();
 }
 const shardArt = () => bitmap('veritas', 300, 520, (c) => {
@@ -549,7 +552,7 @@ function veritas(sp: Space, t: number, power: number) {
   const beat = 0.75 + 0.25 * Math.pow(Math.abs(Math.sin(t * 0.0021)), 3);
   lit(ctx, () => { glow(ctx, x, y, 760 * k, '255,180,70', (0.42 + power * 0.5) * beat); glow(ctx, x, y, 420 * k, '150,90,255', 0.6 * beat); });
   ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
-  const rings = (front: boolean) => [[250, 0.34, 0.0004, 13], [330, 0.2, -0.0003, 7], [420, 0.42, 0.0002, 4]].forEach(([r, f, v, w], i) => { ctx.save(); ctx.rotate(t * v + i * 1.1); ctx.strokeStyle = i ? '#e8ae44' : '#ffe2a0'; ctx.lineWidth = w; ctx.globalAlpha = 0.55 + power * 0.45; ctx.beginPath(); ctx.ellipse(0, 0, r, r * f, 0, front ? 0 : Math.PI, front ? Math.PI : TAU); ctx.stroke(); ctx.restore(); });
+  const rings = (front: boolean) => [[270, 0.26, 0.0004, 8]].forEach(([r, f, v, w], i) => { ctx.save(); ctx.rotate(t * v + i * 1.1); ctx.strokeStyle = i ? '#e8ae44' : '#ffe2a0'; ctx.lineWidth = w; ctx.globalAlpha = 0.55 + power * 0.45; ctx.beginPath(); ctx.ellipse(0, 0, r, r * f, 0, front ? 0 : Math.PI, front ? Math.PI : TAU); ctx.stroke(); ctx.restore(); });
   rings(false);
   ctx.drawImage(shardArt(), -105, -182, 210, 364);
   // The corona of a sun that is somewhere behind it.
@@ -588,8 +591,8 @@ function sanctum(s: Shot) {
       laidDisc(sp, floorArt('obsidian', ['#1f1930', '#2a2240', '#171126']));
       runes(sp, power, t, [430, 760, 1120], DISC.z);
       southStair(sp, broken);
-      inOrder(sp, [...sixChains(sp, t), { x: ALTAR.x, z: ALTAR.z, near: 200, draw: () => { steps(sp); veritas(sp, t, power); } }]);
-      lit(ctx, () => { if (!sp.edgeOn) sp.ground(800, 500, (c) => glow(c, 0, 0, 900, '255,176,80', 0.16 + power * 0.26)); for (let i = 0; i < 26; i++) { const x = -300 + ((i * 397 + t * 0.01) % 2300); const z = 60 + ((i * 211) % 1100); if (!sp.beyond(x, z, 0)) continue; const [px, py] = sp.p(x, ((i * 173 + t * 0.03) % 1100), z); glow(ctx, px, py, 7 + (i % 5) * 3, i % 2 ? '255,214,130' : '180,140,255', 0.3 + 0.4 * Math.abs(Math.sin(t * 0.001 + i))); } });
+      inOrder(sp, [...sixChains(sp, t), { x: ALTAR.x, z: ALTAR.z, near: 200, draw: () => { steps(sp); if (!spec.taken) veritas(sp, t, power); } }]);
+      lit(ctx, () => { if (!sp.edgeOn) sp.ground(800, 500, (c) => glow(c, 0, 0, 900, spec.taken ? '120,96,190' : '255,176,80', spec.taken ? 0.16 : 0.16 + power * 0.26)); for (let i = 0; i < 26; i++) { const x = -300 + ((i * 397 + t * 0.01) % 2300); const z = 60 + ((i * 211) % 1100); if (!sp.beyond(x, z, 0)) continue; const [px, py] = sp.p(x, ((i * 173 + t * 0.03) % 1100), z); glow(ctx, px, py, 7 + (i % 5) * 3, i % 2 ? '255,214,130' : '180,140,255', 0.3 + 0.4 * Math.abs(Math.sin(t * 0.001 + i))); } });
     }
     if (dark > 0) { ctx.globalAlpha = dark; wipe(ctx, '#000'); ctx.globalAlpha = 1; }
   }, s.view);
@@ -598,9 +601,10 @@ function sanctum(s: Shot) {
 export function sky(sp: Space, img: HTMLCanvasElement, tilt = 0) {
   const { ctx, lens: l } = sp;
   const w = 3000; const h = 1700;
-  const x = -((((sp.yaw / 180) * w) % w) + w) % w;
+  const far = (sp.yaw / 180) * w; const n = Math.floor(far / w); const x = n * w - far;
   const y = Math.min(l.hy, 700) - h * 0.62 + tilt;
-  for (let q = x - w; q < 2600; q += w) if (q + w > -900) ctx.drawImage(img, q, y, w + 1, h);
+  // Every other picture is turned over, so the edges always meet.
+  for (let i = -1; x + i * w < 2600; i++) { const q = x + i * w; if (q + w < -900) continue; ctx.save(); ctx.translate(q, y); if ((n + i) % 2) { ctx.translate(w, 0); ctx.scale(-1, 1); } ctx.drawImage(img, 0, 0, w + 1, h); ctx.restore(); }
 }
 
 export const UNDER_PLACES: Record<Extract<BackdropId, 'basalt_quartz_mines' | 'chrono_seal_abyss' | 'eclipse_shrine_hall' | 'eclipse_altar_sanctum'>, Painter> = {

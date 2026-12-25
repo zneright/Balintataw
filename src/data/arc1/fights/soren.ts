@@ -41,12 +41,12 @@ export const rivalDuel = moves([
   }),
   {
     ...lens('extreme_closeup', 1000, { view: 60, rot: 1 }), cast: [soren(1000, { pose: 'guard', expression: 'cold', turn: -0.7 })],
-    line: say('a1e3_s02_soren_06', 'soren', 'cavern', 'Cold on top. Underneath, something is wrong: his body knows this fight.', 'Alam ko ang susunod mong hakbang. Bakit... bakit alam ko?', 'I know your next step. Why... why do I know it?', { at: 200 }),
+    line: say('a1e3_s02_soren_06', 'soren', 'cavern', 'Relentless, and something under it that hurts.', 'Bakit ka pa lumalaban, Kaelen?! Isa kang Walang-Ningas! Alam mo kung gaano kalupit ang mundong ito sa mga taong tulad natin!', 'Why do you keep fighting, Kaelen?! You are a Flameless! You know how cruel this world is to people like us!', { at: 200 }),
     cues: [{ at: 1800, sfx: 'heartbeat', gain: 0.7 }],
   },
   {
     ...lens('extreme_closeup', 560, { view: -60 }), cast: [kaelen(560, { expression: 'cold', turn: 0.7 })],
-    line: say('a1e3_s02_kaelen_02', 'kaelen', 'cavern', 'Breathless, and not an insult. He is holding out a hand.', 'Dahil ikaw ang nagturo sa akin niyan.', 'Because you are the one who taught me.', { at: 200 }),
+    line: say('a1e3_s02_kaelen_02', 'kaelen', 'cavern', 'Breathless, and still holding out a hand.', 'Malupit ang mundo, Soren. Pero hindi ibig sabihin noon na tayo na ang magiging halimaw na kinatatakutan natin dati!', 'The world is cruel, Soren. But that does not mean we must become the monsters we once feared!', { at: 200 }),
   },
   // Chain high, chain low: he goes under the first and over the second. The floor takes both.
   kinetic({
@@ -62,7 +62,7 @@ export const rivalDuel = moves([
       { at: 1130, sfx: 'punch', shake: 'heavy', vfx: { type: 'debris', at: [500, 830], amount: 1.6 }, scar: { type: 'crater', at: [500, 10], size: 1 } },
     ],
   }),
-  f.lock({ stage: lens('clash_lock_closeup', 800, { view: 20, sweep: [-14, 14], y: 325, zoom: 1.54, rot: -2, to: { zoom: 1.76, rot: 2 } }), line: say('a1e3_s02_soren_07', 'soren', 'cavern', 'Snarled into his face, weight on the chain. He wants it not to be true.', 'Manahimik ka! Wala akong tinuruan! Wala akong nakaraan!', 'Be silent! I taught no one! I have no past!', { at: 150 }) }),
+  f.lock({ stage: lens('clash_lock_closeup', 800, { view: 20, sweep: [-14, 14], y: 325, zoom: 1.54, rot: -2, to: { zoom: 1.76, rot: 2 } }), line: say('a1e3_s02_soren_07', 'soren', 'cavern', 'Nose to nose. Ten years of it, at last, out loud.', 'Sinabi mo kanina ang pangalan ko... bakit ngayon ka lang dumating, Kaelen? Sampung taon akong nakakulong sa bakal!', 'You said my name before... why did you only come now, Kaelen? Ten years in a cage of iron!', { at: 150 }) }),
   f.exchange({
     x: [650, 950], whip: 0, dur: 1350, stage: lens('worm_eye_cathedral', 800, { view: 10, sweep: [-20, 20], y: 420, zoom: 1.08, to: { zoom: 1.18 } }),
     blows: [{ at: 320, by: 'L', how: 'heavy', swing: 'cross' }, { at: 940, by: 'R', how: 'parry', swing: 'high', sfx: 'chain' }],
@@ -85,7 +85,7 @@ export const rivalDuel = moves([
       actor('lira', 760, { expression: 'shock', turn: -0.6 }),
       kaelen(540, { props: ['baga', 'brand', 'brandLit'], pose: 'offer', expression: 'shock', turn: 0.3, tremble: 1.2 }),
     ],
-    line: say('a1e3_s02_tala_01', 'tala', 'cavern', 'The name of a nursery monster, spoken to a boy she has begun to trust.', 'Ang Tatak ng Eklipse... Ikaw ang hinahanap nila.', 'The Brand of the Eclipse... You are the one they are hunting.', { as: ALYA }),
+    line: say('a1e3_s02_tala_01', 'tala', 'cavern', 'The iron is still warm in her hand. She cannot look away from the mark.', 'Ang marka sa braso niya... ang Tatak ng Eklipse!', 'The mark on his arm... the Brand of the Eclipse!', { as: ALYA }),
   },
   // But Soren is not looking at the Brand. He is looking at the burn around it.
   {
@@ -107,28 +107,33 @@ export const rivalDuel = moves([
   {
     ...lens('extreme_closeup', 1000, { view: 30, rot: -1 }),
     cast: [soren(1000, { expression: 'pain', turn: -0.6, tremble: 1.6 })],
-    line: say('a1e3_s02_soren_02', 'soren', 'cavern', 'The mask slips. For three words he is ten years old.', 'Kaelen. Ikaw nga.', 'Kaelen. It is you.', { at: 700 }),
+    line: say('a1e3_s02_soren_02', 'soren', 'whisper_mind', 'The mask slips. For one breath he is ten years old.', 'Argh...! Ang pilat sa braso niya... nakuha niya iyon nang saluhin niya ang nagbabagang kahoy para sa akin...', 'Argh...! The scar on his arm... he got it when he caught the burning beam for me...', { at: 700, style: 'thought' }),
     cues: [{ at: 200, sfx: 'chain', gain: 0.5 }],
   },
   {
     ...lens('extreme_closeup', 540, { view: -30 }),
     cast: [kaelen(540, { expression: 'sad', turn: 0.7 })],
-    line: say('a1e3_s02_kaelen_01', 'kaelen', 'cavern', 'Hope he has been afraid to touch for ten years.', 'Naaalala mo ako. Sabi nila, binubura ng Orden ang lahat.', 'You remember me. They say the Order erases everything.'),
+    line: say('a1e3_s02_kaelen_01', 'kaelen', 'cavern', 'Hope he has been afraid to touch for ten years.', 'Huk... akala ko ba... wala kang kilalang Kaelen, Soren?', 'Hah... I thought... you knew no Kaelen, Soren?', {}),
   },
   {
     ...lens('low_angle_hero', 1000, { view: 80, sweep: [-4, 8], y: 325, zoom: 1.42 }),
     cast: [soren(1000, { pose: 'loom', expression: 'pain', turn: -0.6, tremble: 1, keys: [{ at: 2600, expression: 'cold' }] })],
-    line: say('a1e3_s02_soren_03', 'soren', 'cavern', 'A confession, not a boast. Let shame through on "Hinayaan".', 'Sinubukan nila. Hinayaan kong isipin nilang nagtagumpay sila. Pero naaalala ko ang lahat. Pati ang usok.', 'They tried. I let them believe it had worked. But I remember everything. Even the smoke.'),
+    line: say('a1e3_s02_soren_03', 'soren', 'cavern', 'A confession that he calls mercy. Shame gets through on "mahina".', 'Pinatay ko na ang batang mahina noon. Ang ginagawa ko ngayon ay awa, Kaelen. Kapag tinatakan ko ng Null-Iron ang puso ni Lira, mawawala ang sumpa ng mahika sa kanya, at hindi siya susunugin ni Kapitan Vane.', 'I killed that weak boy long ago. What I do now is mercy, Kaelen. When I seal Lira\'s heart with Null-Iron, the curse of magic will leave her, and Captain Vane will not burn her.', {}),
   },
   {
-    duration: 5600, ...VILLAGE, cameraAngle: 'wide_establishing',
+    duration: 11000, ...VILLAGE, cameraAngle: 'wide_establishing',
     camera: { from: { x: 820, y: 600, zoom: 1.9, rot: 1 }, to: { x: 800, y: 540, zoom: 1.3, rot: 0 }, ease: 'inOut' },
     cast: [
       actor('sorenKid', 820, { pose: 'kneel', expression: 'sad', turn: 0.4 }),
       actor('hound', 1090, { silhouette: true, eyeGlow: '#ffffff', pose: 'offer', scale: 1.05, y: 880, opacity: 0, keys: [{ at: 1800, opacity: 1, dur: 1400 }] }),
     ],
-    line: say('a1e3_s02_soren_04', 'soren', 'whisper_mind', 'Older voice over the boy he was. Steady, because he has told himself this every night.', 'Hindi nila ako dinukot. Ako ang pumili sa kanila. Mahika ang sumunog sa nayon natin, Kaelen. Mahika.', 'They did not take me. I chose them. Magic burned our village, Kaelen. Magic.', { at: 500 }),
+    line: say('a1e3_s02_soren_04', 'soren', 'cavern', 'Older voice over the boy he was. He has told himself this every night.', 'Ang apoy ng mga maharlika ang sumunog sa nayon natin sampung taon na ang nakalilipas! Ang mahika ang sakit ng Kalayaan, at ang Orden lang ang gamot!', 'The fire of the nobles burned our village ten years ago! Magic is the sickness of Kalayaan, and the Order is the only cure!', { at: 500 }),
     cues: [{ at: 0, flash: 'white', sfx: 'ignite', gain: 0.6 }],
+  },
+        {
+    ...lens('extreme_closeup', 540, { view: -30 }),
+    cast: [kaelen(540, { expression: 'angry', turn: 0.7 })],
+    line: say('a1e4_s02_kaelen_05', 'kaelen', 'cavern', 'Not shouted. That is what gets through.', 'At para gamutin ang sakit, papatayin mo ang mga walang muwang na bata tulad ni Lira?!', 'And to cure the sickness, you will kill innocent children like Lira?!', { at: 200 }),
   },
   // Gauntlet against gauntlet, until the memory breaks.
   kinetic({
@@ -139,7 +144,7 @@ export const rivalDuel = moves([
   {
     ...lens('extreme_closeup', 1000, { view: 110, zoom: 1.6, to: { zoom: 2.3 }, dur: 300, ease: 'snap' }),
     cast: [soren(1000, { expression: 'shout', turn: -0.6, tremble: 1.6 })],
-    line: say('a1e3_s02_soren_05', 'soren', 'cavern', 'It tears out of him. Grief wearing the armor of doctrine.', 'At ngayon, ikaw ang pinakamalaking apoy sa lahat!', 'And now you are the greatest fire of them all!', { at: 250 }),
+    line: say('a1e3_s02_soren_05', 'soren', 'cavern', 'It tears out of him. Doctrine over grief.', 'Patayin ang lalaking iyan at ang babaeng kasama niya! Kunin nang buhay ang bata!', 'Kill that man and the woman with him! Take the child alive!', { at: 250 }),
     cues: [{ at: 0, sfx: ['chain', 'whoosh'], shake: 0.5 }],
   },
 ]);
@@ -153,13 +158,13 @@ const sternum = strike({
 /** Phase 3: overwhelmed. */
 export const overwhelmed = moves([
   kinetic({
-    duration: 3700, backdrop: { pillar: { x: 640, tone: 'obsidian' } }, ...lens('dutch_combat', 900, { view: 130, sweep: [-14, 10], y: 420, zoom: 1.12, rot: 6, to: { x: 820, y: 460, zoom: 1.26, rot: -3 }, dur: 1700, ease: 'out' }),
+    duration: 6500, backdrop: { pillar: { x: 640, tone: 'obsidian' } }, ...lens('dutch_combat', 900, { view: 130, sweep: [-14, 10], y: 420, zoom: 1.12, rot: 6, to: { x: 820, y: 460, zoom: 1.26, rot: -3 }, dur: 1700, ease: 'out' }),
     cast: [
       actor('tala', 880, { props: ['chakramA'], pose: 'slashUp', expression: 'angry', turn: -0.6, keys: [{ at: 700, opacity: 0, dur: 1 }] }),
       actor('tala', 880, { key: 'talaNet', props: ['net'], pose: 'recoil', expression: 'pain', turn: -0.4, opacity: 0, tremble: 2, keys: [{ at: 700, opacity: 1, dur: 1 }, { at: 710, x: 760, dur: 260, ease: 'out' }, { at: 1000, pose: 'kneel', dur: 600 }] }),
       actor('hound', 1230, { pose: 'thrustL', turn: -0.8 }),
     ],
-    line: say('a1e3_s03_tala_01', 'tala', 'cavern', 'Strangled effort. The iron is eating her fire as she speaks.', 'Bakal-Patay... hindi ako... makapagliyab!', 'Null-Iron... I can\'t... light!', { as: ALYA, at: 1100 }),
+    line: say('a1e3_s03_tala_01', 'tala', 'cavern', 'Strangled effort. The iron is eating her fire as she speaks.', 'Argh! Ang mga kadenang ito... hinihigop ang lakas ng dibdib ko!', 'Argh! These chains... they are draining the strength from my chest!', { as: ALYA, at: 1100 }),
     cues: [{ at: 480, sfx: ['whoosh', 'chain'], vfx: { type: 'whip', at: 'hound.hand', to: 'talaNet.chest', dur: 3200, hold: true } }, { at: 680, sfx: ['chain', 'bigHit'], flash: 'invert', hitStop: 100, shake: 0.7, vfx: { type: 'shadowSparks', at: [880, 480], amount: 1.4 } }, { at: 970, sfx: 'punch', shake: 'heavy', vfx: { type: 'debris', at: [700, 520], amount: 1.2 } }, { at: 1500, sfx: 'chain' }],
   }),
   f.exchange({
@@ -182,8 +187,14 @@ export const overwhelmed = moves([
   {
     ...lens('over_shoulder_left', 1040, { view: 16, y: 345, zoom: 1.5 }),
     cast: [soren(1040, { pose: 'loom', expression: 'cold' })],
-    line: say('a1e3_s03_soren_01', 'soren', 'cavern', 'Quiet cruelty he does not enjoy. He is trying to make him give up.', 'Wala ka nang espada, panday. Ano pa ang natira sa ’yo?', 'You have no sword now, smith. What is left of you?', { at: 200 }),
+    line: say('a1e3_s03_soren_01', 'soren', 'cavern', 'Quiet cruelty he does not enjoy. He is trying to make him give up.', 'Tapos na, Kaelen! Bitawan mo ang espada!', 'It is over, Kaelen! Let go of the sword!', { at: 200 }),
     cues: [{ at: 0, sfx: 'chain', gain: 0.6 }],
+  },
+        {
+    ...lens('extreme_closeup', 640, { view: 30, y: 420, zoom: 1.6 }),
+    cast: [kaelen(640, { props: ['baga', 'brand'], pose: 'kneel_exhausted', expression: 'pain', turn: 0.6, tremble: 1.6 })],
+    line: say('a1e4_s03_kaelen_03', 'kaelen', 'cavern', 'His father\'s order, through his teeth, with both hands on the hilt.', 'Sinabi nang... huwag mong bibitiwan... kahit sa pagtulog!', 'He told me... never let it go... not even in my sleep!', { at: 200 }),
+    cues: [{ at: 0, sfx: 'heartbeat' }, { at: 900, sfx: 'heartbeat' }],
   },
   fists.exchange({
     x: [600, 900], whip: 1, dur: 1700, stage: lens('dutch_combat', 760, { view: -110, sweep: [-20, 20], y: 395, zoom: 1.32, rot: 8, to: { zoom: 1.42, rot: -6 } }),
@@ -202,7 +213,7 @@ export const overwhelmed = moves([
   kinetic({
     duration: 2800, backdrop: { runes: 0.7 }, ...lens('low_angle_hero', 800, { view: 0, sweep: [-14, 0], y: 520, zoom: 1.1, rot: -4, to: { y: 580, zoom: 1.5, rot: 1 }, dur: 1500, ease: 'inOut' }),
     cast: [kaelen(1240, { props: ['brand'], pose: 'freefall', expression: 'pain', turn: 0.5, scale: 0.58, y: 560, keys: [{ at: 0, x: 800, y: 723, dur: 300, ease: 'linear' }, { at: 300, pose: 'fallen', dur: 160, ease: 'linear' }, { at: 1200, pose: 'kneel_exhausted', dur: 800 }] })],
-    cues: [{ at: 300, sfx: ['bigHit', 'shatter'], flash: 'invert', hitStop: 150, shake: 'cataclysm', vfx: [{ type: 'shards', at: [800, 690], amount: 1.6, color: '110,92,140' }, { type: 'dust', at: [800, 720], amount: 1.4 }] }, { at: 1600, sfx: 'drip' }, { at: 2300, sfx: 'drip' }],
+    cues: [{ at: 300, sfx: ['bigHit', 'shatter'], flash: 'invert', hitStop: 150, shake: 'cataclysm', vfx: [{ type: 'shards', at: [800, 690], amount: 1.6, color: '110,92,140' }, { type: 'dust', at: [800, 720], amount: 1.4 }] }, { at: 460, scar: { type: 'blood', at: [850, 690], up: 176, size: 0.85 } }, { at: 1600, sfx: 'drip' }, { at: 2300, sfx: 'drip' }],
   }),
 ]);
 
@@ -212,7 +223,7 @@ const HIGH = { ambience: 'silence', ambient: ['motes', 'rocks'], light: { rim: '
 export const catchAndBreak = moves([
   // He does not dodge. He opens his hand.
   kinetic({
-    duration: 1800, ...HIGH, backdrop: { runes: 1 }, gravity: 0.3, ...lens('z_depth_rush', 960, { view: 24, sweep: [14, -6], y: 410, zoom: 1.14, rot: 4, to: { x: 700, y: 400, zoom: 1.3, rot: -1 }, dur: 820, ease: 'snap' }),
+    duration: 1800, ...HIGH, backdrop: { taken: true, runes: 1 }, gravity: 0.3, ...lens('z_depth_rush', 960, { view: 24, sweep: [14, -6], y: 410, zoom: 1.14, rot: 4, to: { x: 700, y: 400, zoom: 1.3, rot: -1 }, dur: 820, ease: 'snap' }),
     cast: [
       kaelen(520, { ...ECLIPSE, y: 820, pose: 'loom', keys: [{ at: 480, pose: 'grab', dur: 170, ease: 'snap' }] }),
       soren(1140, { expression: 'shout', pose: 'slashUp', keys: [{ at: 260, pose: 'thrustL', x: 1080, dur: 150, ease: 'linear' }, { at: 760, expression: 'shock' }] }),
@@ -224,13 +235,13 @@ export const catchAndBreak = moves([
   }),
   kinetic({ duration: 1900, ambience: 'silence', insert: { id: 'chain-crack' }, cues: [{ at: 700, sfx: 'glint' }, { at: 920, sfx: 'shatter', gain: 0.4 }, { at: 1120, sfx: 'shatter', gain: 0.6, shake: 'light' }, { at: 1300, sfx: 'shatter', gain: 0.8, shake: 'light' }] }),
   {
-    duration: 2400, ambience: 'silence', backdrop: { runes: 1 }, ...lens('extreme_closeup', 1060, { view: 60, rot: 1 }),
+    duration: 7500, ambience: 'silence', backdrop: { taken: true, runes: 1 }, ...lens('extreme_closeup', 1060, { view: 60, rot: 1 }),
     cast: [soren(1060, { expression: 'shock', turn: -0.7, tremble: 2 })],
-    line: say('a1e3_s03_soren_02', 'soren', 'cavern', 'Barely a whisper. Null-Iron does not crack.', 'Imposible...', 'Impossible...', { at: 250 }),
+    line: say('a1e3_s03_soren_02', 'soren', 'cavern', 'Barely a whisper. Null-Iron does not crack.', 'A-Ano?! Hinawakan niya ang Null-Iron nang walang baluti... at hindi siya nanghina?!', 'W-What?! He held Null-Iron with his bare hand... and his strength did not fade?!', { at: 250 }),
   },
   // Every link lets go. Nothing. Nothing. Then all of it.
   kinetic({
-    duration: 4300, ...HIGH, backdrop: { runes: 1 }, gravity: { from: 0.05, to: 1, at: 1700 }, ...lens('wide_establishing', 780, { view: -10, sweep: [12, -14], y: 420, zoom: 1.2, to: { x: 820, y: 430, zoom: 1.02, rot: -3 }, dur: 2400, ease: 'inOut' }),
+    duration: 4300, ...HIGH, backdrop: { taken: true, runes: 1 }, gravity: { from: 0.05, to: 1, at: 1700 }, ...lens('wide_establishing', 780, { view: -10, sweep: [12, -14], y: 420, zoom: 1.2, to: { x: 820, y: 430, zoom: 1.02, rot: -3 }, dur: 2400, ease: 'inOut' }),
     cast: [
       actor('hound', 1000, { ...deep('wide_establishing', 0.8), pose: 'guard', turn: -0.6, keys: [{ at: 1760, x: 1500, pose: 'freefall', dur: 1000, leap: 230, ease: 'linear' }, { at: 2760, pose: 'fallen', dur: 120 }] }),
       actor('hound', 1310, { key: 'houndB', ...deep('wide_establishing', 0.86), pose: 'point', turn: -0.6, keys: [{ at: 1800, x: 1880, pose: 'freefall', dur: 900, leap: 190, ease: 'linear' }] }),

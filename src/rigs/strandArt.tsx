@@ -49,6 +49,12 @@ export class StrandSet {
     return (el: SVGPathElement | null) => { if (el) (kind === 'strand' ? this.strands : this.capes)[i].paths[slot] = el; };
   }
 
+  /** Hair and cloth as they hang now, and picking them up again in the next shot. */
+  hang(size: number) { return [...this.strands, ...this.capes].map((l) => l.sims.map((q) => q.shape(size))); }
+  adopt(h: ReturnType<StrandSet['hang']> | undefined) { if (h) [...this.strands, ...this.capes].forEach((l, i) => l.sims.forEach((q, k) => q.adopt(h[i]?.[k] ?? null))); }
+
+  /** Turned round: what hung on one side now hangs on the other, and has already settled there. */
+  rehang() { for (const l of [...this.strands, ...this.capes]) l.sims.forEach((q) => { q.p.length = 0; }); }
   /** `bone` gives world positions; `local` maps world back to the group the paths are drawn in. */
   update(bone: (b: Strand['from']) => Bone, local: (p: P) => P, o: { size: number; turn: number; dt: number; time: number; wind: number; floor: number; weight: number; wet: number }) {
     this.d.strands?.forEach((s, i) => {
@@ -106,15 +112,16 @@ export class StrandSet {
   }
 }
 
-export function StrandPaths({ d, set, layer }: { d: Design; set: StrandSet; layer: Strand['layer'] }) {
+/** `bare`: the back of this head has hair of its own, so the locks round the face stay on the other side of it. */
+export function StrandPaths({ d, set, layer, bare, id }: { d: Design; set: StrandSet; layer: Strand['layer']; bare?: boolean; /** Names the cloth, so it can be drawn again over the back of whoever has turned away. */ id?: string }) {
   return (
     <>
       {d.capes?.map((c: Cape, i) => c.layer === layer && (
-        <g key={`c${i}`} strokeLinejoin="round">
-          <path ref={set.bind('cape', i, 0)} fill={c.fill} stroke={INK} strokeWidth={3} />
+        <g key={`c${i}`} id={id && `${id}-${i}`} strokeLinejoin="round">
+          <path ref={set.bind('cape', i, 0)} fill={c.fill} stroke={c.ink ?? INK} strokeWidth={c.ink ? 1.7 : 3} />
           <path ref={set.bind('cape', i, 1)} fill={c.shade} />
-          <path ref={set.bind('cape', i, 2)} fill="none" stroke={INK} strokeWidth={2} opacity={0.45} />
-          <path ref={set.bind('cape', i, 3)} fill="none" stroke={c.hem ?? INK} strokeWidth={c.hem ? 5 : 2.6} />
+          <path ref={set.bind('cape', i, 2)} fill="none" stroke={c.ink ?? INK} strokeWidth={c.ink ? 1.4 : 2} opacity={0.45} />
+          <path ref={set.bind('cape', i, 3)} fill="none" stroke={c.hem ?? c.ink ?? INK} strokeWidth={c.hem ? 4 : c.ink ? 1.6 : 2.6} />
         </g>
       ))}
       {d.strands?.map((s, i) => s.layer === layer && (s.kind === 'chain' ? (
@@ -124,7 +131,7 @@ export function StrandPaths({ d, set, layer }: { d: Design; set: StrandSet; laye
           <path ref={set.bind('strand', i, 2)} stroke="#6d7689" strokeWidth={4} />
         </g>
       ) : (
-        <g key={i} strokeLinejoin="round" strokeLinecap="round">
+        <g key={i} data-face={bare && s.from === 'head' ? 'front' : undefined} strokeLinejoin="round" strokeLinecap="round">
           <path ref={set.bind('strand', i, 0)} fill={s.fill} stroke={s.ink?.[0] ?? INK} strokeWidth={s.ink?.[1] ?? 2.3} />
           <path ref={set.bind('strand', i, 1)} fill="none" stroke={s.light ?? 'none'} strokeWidth={2.4} opacity={0.8} />
         </g>
