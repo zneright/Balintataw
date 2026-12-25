@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Alegreya Sans', 'Segoe UI', sans-serif;
+  --font-display: 'Texturina Variable', Georgia, serif;
+}
+
+html { color-scheme: dark; background: #050406; }
+body { font-family: var(--font-sans); color: #f4e9dc; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid #ffcf7a; outline-offset: 2px; }
+button { cursor: pointer; }
+
+/* Largest 16:9 frame that fits the window. */
+.stage { width: min(100vw, 177.78dvh); aspect-ratio: 16 / 9; container-type: size; user-select: none; }
+.vignette { background: radial-gradient(ellipse 78% 80% at 50% 48%, transparent 52%, rgb(4 2 4 / 0.72) 100%); }
+.home-shade { background: linear-gradient(to top, rgb(5 4 6 / 0.94) 0%, rgb(5 4 6 / 0.68) 48%, rgb(5 4 6 / 0.2) 100%); }
+.baybayin { font-family: 'Noto Sans Tagalog', sans-serif; }
+
+.ember-text {
+  background: linear-gradient(180deg, #fff3d6 8%, #ffc35a 42%, #e2611f 72%, #8c1a1c 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* Heavy outline keeps lines readable over fire, snow and flares alike. */
+.subtitle p { paint-order: stroke fill; -webkit-text-stroke: 0.16em #080506; }
+
+.btn-primary, .btn-quiet { padding: 0.8rem 1.5rem; border-radius: 3px; font-weight: 700; font-size: 1.1rem; transition: background 0.2s, transform 0.1s; }
+.btn-primary { background: #d5581f; color: #fff; }
+.btn-primary:hover { background: #ee7230; }
+.btn-quiet { background: rgb(255 255 255 / 0.12); }
+.btn-quiet:hover { background: rgb(255 255 255 / 0.22); }
+.btn-primary:active, .btn-quiet:active { transform: scale(0.97); }
+
+.held { animation: held 1.4s ease-in-out infinite; }
+@keyframes held { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .held { animation: none; } }
